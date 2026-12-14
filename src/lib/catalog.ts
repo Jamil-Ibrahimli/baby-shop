@@ -62,6 +62,7 @@ type CategoryRow = {
   nameAz: string;
   parentId: string | null;
   sortOrder: number;
+  imageUrl: string | null;
 };
 
 async function allCategories(): Promise<CategoryRow[]> {
@@ -73,6 +74,7 @@ async function allCategories(): Promise<CategoryRow[]> {
       nameAz: true,
       parentId: true,
       sortOrder: true,
+      imageUrl: true,
     },
     orderBy: [{ sortOrder: "asc" }, { nameRu: "asc" }],
   });
@@ -89,6 +91,7 @@ export async function getCategoryTree(locale: Locale): Promise<CategoryNode[]> {
       .map((c) => ({
         slug: c.slug,
         name: name(c),
+        imageUrl: c.imageUrl,
         children: build(c.id),
       }));
 

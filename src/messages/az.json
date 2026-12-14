@@ -416,7 +416,12 @@
         "slug_required": "Slaq daxil edin (latın hərfləri ilə)",
         "slug_taken": "Bu slaq artıq tutulub",
         "cycle": "Kateqoriya öz-özünə daxil edilə bilməz"
-      }
+      },
+      "image": "Ana səhifə üçün şəkil",
+      "uploadImage": "Şəkil yüklə",
+      "replaceImage": "Şəkli dəyiş",
+      "removeImage": "Şəkli sil",
+      "imageHint": "Ana səhifədə bölmənin kartında göstərilir. Üfüqi, təxminən 1200×900 daha yaxşıdır, əsas hissə mərkəzdə olsun. Şəkil olmasa, kart mətnli qalır."
     },
     "Banners": {
       "title": "Bannerlər",

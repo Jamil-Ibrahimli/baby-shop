@@ -12,6 +12,7 @@ import {
   deleteCategory,
 } from "@/lib/admin/category-actions";
 import type { CategoryNode } from "@/lib/admin/categories";
+import { ImagePicker } from "./image-picker";
 
 type Draft = {
   id: string;
@@ -20,6 +21,7 @@ type Draft = {
   slug: string;
   parentId: string;
   sortOrder: string;
+  imageUrl: string;
 };
 
 const EMPTY: Draft = {
@@ -29,6 +31,7 @@ const EMPTY: Draft = {
   slug: "",
   parentId: "",
   sortOrder: "0",
+  imageUrl: "",
 };
 
 export function CategoryManager({ categories }: { categories: CategoryNode[] }) {
@@ -49,6 +52,7 @@ export function CategoryManager({ categories }: { categories: CategoryNode[] }) 
       slug: c.slug,
       parentId: c.parentId ?? "",
       sortOrder: String(c.sortOrder),
+      imageUrl: c.imageUrl ?? "",
     });
   }
 
@@ -66,6 +70,7 @@ export function CategoryManager({ categories }: { categories: CategoryNode[] }) 
     fd.set("slug", draft.slug);
     fd.set("parentId", draft.parentId);
     fd.set("sortOrder", draft.sortOrder);
+    fd.set("imageUrl", draft.imageUrl);
     startTransition(async () => {
       const res = await saveCategory({}, fd);
       if (res.error) {
@@ -110,6 +115,14 @@ export function CategoryManager({ categories }: { categories: CategoryNode[] }) 
                 >
                   {c.depth > 0 && (
                     <span className="text-muted-foreground">— </span>
+                  )}
+                  {c.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={c.imageUrl}
+                      alt=""
+                      className="mr-2 inline-block size-7 rounded-md object-cover align-middle"
+                    />
                   )}
                   {c.nameRu}
                   <span className="text-muted-foreground"> / {c.nameAz}</span>
@@ -203,6 +216,25 @@ export function CategoryManager({ categories }: { categories: CategoryNode[] }) 
             value={draft.sortOrder}
             onChange={(v) => setDraft((d) => ({ ...d, sortOrder: v }))}
           />
+
+          {/* Фото нужно только корневым разделам: их плитки стоят на главной. */}
+          {!draft.parentId && (
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("image")}</Label>
+              <ImagePicker
+                url={draft.imageUrl}
+                onChange={(url) => setDraft((d) => ({ ...d, imageUrl: url }))}
+                onRemove={() => setDraft((d) => ({ ...d, imageUrl: "" }))}
+                aspectClass="aspect-[4/3]"
+                labels={{
+                  upload: t("uploadImage"),
+                  replace: t("replaceImage"),
+                  remove: t("removeImage"),
+                  hint: t("imageHint"),
+                }}
+              />
+            </div>
+          )}
 
           {error && <p className="text-sm text-destructive">{error}</p>}
 
