@@ -52,7 +52,12 @@
       "label": "Сортировка",
       "popular": "Сначала популярные",
       "price_asc": "Сначала дешевле",
-      "price_desc": "Сначала дороже"
+      "price_desc": "Сначала дороже",
+      "short": {
+        "popular": "Популярные",
+        "price_asc": "Дешевле",
+        "price_desc": "Дороже"
+      }
     },
     "Trust": {
       "natural": {
@@ -190,7 +195,10 @@
     "home": "На главную",
     "signIn": "Войти",
     "account": "Аккаунт",
-    "notifications": "Уведомления"
+    "notifications": "Уведомления",
+    "tabHome": "Главная",
+    "tabProfile": "Профиль",
+    "mobileNav": "Основная навигация"
   },
   "Admin": {
     "title": "Админка",
@@ -254,7 +262,8 @@
         "invalid_status": "Неизвестный статус",
         "not_found": "Заказ не найден",
         "invalid_transition": "Недопустимый переход статуса"
-      }
+      },
+      "openCustomer": "Карточка клиента"
     },
     "Products": {
       "title": "Товары",
@@ -300,15 +309,10 @@
       "colorHex": "Цвет (HEX)",
       "price": "Цена",
       "stock": "Остаток",
-      "variantNumber": "Вариант {number}",
       "variantActive": "Активен",
       "removeVariant": "Удалить вариант",
-      "duplicateVariant": "Дублировать",
-      "addVariant": "Добавить вариант",
       "noVariants": "Вариантов пока нет. Добавьте хотя бы один размер и цвет.",
       "stockHint": "Остаток уменьшается сам при заказах. Пока вы не тронули поле «Остаток», сохранение товара его не перезапишет.",
-      "variantComboDuplicate": "Такой размер и цвет уже есть у другого варианта — измените размер или цвет.",
-      "variantSkuDuplicate": "Такой артикул уже есть у другого варианта.",
       "uploadImage": "Загрузить фото",
       "uploading": "Загрузка…",
       "uploadHint": "JPG, PNG, WEBP. Можно несколько — большие фото уменьшатся сами.",
@@ -348,7 +352,36 @@
       "compareAtPlaceholder": "без скидки",
       "compareAtTooLow": "Старая цена должна быть больше текущей",
       "discountHint": "Скидка −{percent}%",
-      "applyCompareAtToAll": "Поставить эту старую цену всем вариантам"
+      "applyCompareAtToAll": "Поставить эту старую цену всем вариантам",
+      "duplicateNoFreeSizes": "Все размеры этого цвета уже есть",
+      "variantComboConflict": "Такой размер в этом цвете уже есть — <link>показать</link>. Поменяйте размер или цвет.",
+      "variantSkuConflict": "Такой артикул уже есть: {name}.",
+      "duplicateHint": "цвет, цена и остальное скопируются. Выберите размер, артикул и остаток.",
+      "duplicateSkuRequired": "Укажите артикул",
+      "duplicateCancel": "Отмена",
+      "duplicateCreate": "Создать копию",
+      "noColor": "Без цвета",
+      "sizesCount": "{count, plural, one {# размер} few {# размера} many {# размеров} other {# размера}}",
+      "addSize": "Размер",
+      "addSizeTitle": "Новый размер — {color}",
+      "editVariant": "Изменить вариант {name}",
+      "newBadge": "новый",
+      "inactiveBadge": "выкл.",
+      "colorMovesHint": "Другой цвет — вариант перейдёт в группу этого цвета",
+      "addColor": "Добавить цвет",
+      "addColorTitle": "Новый цвет",
+      "addColorHint": "Цвет и цену вводите один раз, отметьте размеры — варианты создадутся сразу во всех.",
+      "addColorTaken": "Такой цвет уже есть — новый размер добавьте кнопкой «+ Размер» в его группе.",
+      "addColorPriceRequired": "Укажите цену",
+      "skuBase": "Основа артикула",
+      "skuBaseHint": "К ней добавится размер: BODY-WH-0-3M",
+      "addColorSizes": "Размеры",
+      "addColorAll": "Выбрать все",
+      "addColorNone": "Снять все",
+      "addColorNoSizes": "Отметьте хотя бы один размер",
+      "addColorSkuRepeat": "Такой же артикул у размера {size}",
+      "addColorCreate": "Создать {count, plural, one {# вариант} few {# варианта} many {# вариантов} other {# варианта}}",
+      "addColorCreateEmpty": "Создать"
     },
     "Categories": {
       "title": "Категории",
@@ -441,6 +474,52 @@
       },
       "purchasesTitle": "Что покупал этот клиент",
       "noPurchase": "Заказов на этот товар у клиента нет — отзыв без покупки."
+    },
+    "Customers": {
+      "title": "Клиенты",
+      "backToAdmin": "Админка",
+      "subtitle": "Покупатели с аккаунтом и гости. Гости без аккаунта объединены по номеру телефона.",
+      "searchPlaceholder": "Имя, телефон или email",
+      "search": "Найти",
+      "resetSearch": "Сбросить поиск",
+      "all": "Все",
+      "registered": "С аккаунтом",
+      "guest": "Гости",
+      "kindRegistered": "аккаунт",
+      "kindGuest": "гость",
+      "adminBadge": "админ",
+      "colCustomer": "Клиент",
+      "colContacts": "Контакты",
+      "colOrders": "Заказы",
+      "colSpent": "Сумма",
+      "colLastOrder": "Последний заказ",
+      "noOrdersYet": "заказов нет",
+      "noName": "Без имени",
+      "open": "Открыть",
+      "empty": "Клиентов пока нет",
+      "emptySearch": "По запросу «{query}» никого не нашли",
+      "registeredSince": "Аккаунт с {date}",
+      "guestNote": "Гость без аккаунта. Заказы объединены по номеру телефона — если номер записан с ошибкой, у человека будет две карточки.",
+      "statOrders": "Заказов",
+      "statSpent": "Сумма покупок",
+      "statAverage": "Средний чек",
+      "statLastOrder": "Последний заказ",
+      "spentHint": "без отменённых",
+      "cancelledCount": "{count, plural, one {# отменён} few {# отменено} many {# отменено} other {# отменено}}",
+      "contactsTitle": "Контакты",
+      "noPhone": "Телефон не указан",
+      "otherNames": "В других заказах: {names}",
+      "addressesTitle": "Адреса",
+      "addressesGuestHint": "Куда доставляли заказы",
+      "addressDefault": "основной",
+      "noAddresses": "Адресов нет",
+      "ordersTitle": "Заказы",
+      "noOrders": "Этот клиент ещё ничего не заказывал",
+      "itemsCount": "{count, plural, one {# позиция} few {# позиции} many {# позиций} other {# позиции}}",
+      "reviewsTitle": "Отзывы",
+      "noReviews": "Отзывов нет",
+      "replied": "есть ответ",
+      "notReplied": "без ответа"
     }
   },
   "Notifications": {
@@ -500,7 +579,8 @@
       "empty_cart": "Корзина пуста",
       "invalid_form": "Заполните имя, телефон, город и адрес",
       "unavailable": "Некоторых товаров не хватает на складе — вернитесь в корзину"
-    }
+    },
+    "itemsCount": "{count, plural, one {# товар} few {# товара} many {# товаров} other {# товара}}"
   },
   "Order": {
     "title": "Заказ принят!",
@@ -562,7 +642,8 @@
       "ordersTitle": "Заказы",
       "ordersEmpty": "Заказов пока нет — оформление появится на следующем шаге.",
       "addressesTitle": "Адреса",
-      "addressesEmpty": "Сохранённых адресов пока нет."
+      "addressesEmpty": "Сохранённых адресов пока нет.",
+      "openAdmin": "Админ-панель"
     }
   },
   "Cart": {

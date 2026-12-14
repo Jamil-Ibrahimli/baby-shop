@@ -52,7 +52,12 @@
       "label": "Çeşidləmə",
       "popular": "Əvvəlcə populyar",
       "price_asc": "Əvvəlcə ucuz",
-      "price_desc": "Əvvəlcə baha"
+      "price_desc": "Əvvəlcə baha",
+      "short": {
+        "popular": "Populyar",
+        "price_asc": "Ucuz",
+        "price_desc": "Baha"
+      }
     },
     "Trust": {
       "natural": {
@@ -190,7 +195,10 @@
     "home": "Ana səhifə",
     "signIn": "Daxil ol",
     "account": "Hesab",
-    "notifications": "Bildirişlər"
+    "notifications": "Bildirişlər",
+    "tabHome": "Əsas",
+    "tabProfile": "Profil",
+    "mobileNav": "Əsas naviqasiya"
   },
   "Admin": {
     "title": "Admin panel",
@@ -254,7 +262,8 @@
         "invalid_status": "Naməlum status",
         "not_found": "Sifariş tapılmadı",
         "invalid_transition": "Yolverilməz status keçidi"
-      }
+      },
+      "openCustomer": "Müştəri kartı"
     },
     "Products": {
       "title": "Məhsullar",
@@ -300,15 +309,10 @@
       "colorHex": "Rəng (HEX)",
       "price": "Qiymət",
       "stock": "Qalıq",
-      "variantNumber": "Variant {number}",
       "variantActive": "Aktiv",
       "removeVariant": "Variantı sil",
-      "duplicateVariant": "Dublikat et",
-      "addVariant": "Variant əlavə et",
       "noVariants": "Hələ variant yoxdur. Ən azı bir ölçü və rəng əlavə edin.",
       "stockHint": "Qalıq sifarişlərlə özü azalır. «Qalıq» sahəsinə toxunmasanız, məhsulu yadda saxlayanda o üzərinə yazılmayacaq.",
-      "variantComboDuplicate": "Bu ölçü və rəng başqa variantda artıq var — ölçünü və ya rəngi dəyişin.",
-      "variantSkuDuplicate": "Bu artikul başqa variantda artıq var.",
       "uploadImage": "Şəkil yüklə",
       "uploading": "Yüklənir…",
       "uploadHint": "JPG, PNG, WEBP. Bir neçə ola bilər — böyük şəkillər özü kiçildiləcək.",
@@ -348,7 +352,36 @@
       "compareAtPlaceholder": "endirimsiz",
       "compareAtTooLow": "Köhnə qiymət cari qiymətdən böyük olmalıdır",
       "discountHint": "Endirim −{percent}%",
-      "applyCompareAtToAll": "Bu köhnə qiyməti bütün variantlara qoy"
+      "applyCompareAtToAll": "Bu köhnə qiyməti bütün variantlara qoy",
+      "duplicateNoFreeSizes": "Bu rəngin bütün ölçüləri artıq var",
+      "variantComboConflict": "Bu rəngdə belə ölçü artıq var — <link>göstər</link>. Ölçünü və ya rəngi dəyişin.",
+      "variantSkuConflict": "Bu artikul artıq var: {name}.",
+      "duplicateHint": "rəng, qiymət və qalanı köçürüləcək. Ölçünü, artikulu və qalığı seçin.",
+      "duplicateSkuRequired": "Artikulu göstərin",
+      "duplicateCancel": "Ləğv et",
+      "duplicateCreate": "Nüsxə yarat",
+      "noColor": "Rəngsiz",
+      "sizesCount": "{count} ölçü",
+      "addSize": "Ölçü",
+      "addSizeTitle": "Yeni ölçü — {color}",
+      "editVariant": "{name} variantını dəyiş",
+      "newBadge": "yeni",
+      "inactiveBadge": "söndürülüb",
+      "colorMovesHint": "Başqa rəng yazsanız, variant həmin rəngin qrupuna keçəcək",
+      "addColor": "Rəng əlavə et",
+      "addColorTitle": "Yeni rəng",
+      "addColorHint": "Rəngi və qiyməti bir dəfə yazın, ölçüləri seçin — variantlar hamısında birdən yaranacaq.",
+      "addColorTaken": "Bu rəng artıq var — yeni ölçünü onun qrupundakı «+ Ölçü» düyməsi ilə əlavə edin.",
+      "addColorPriceRequired": "Qiyməti göstərin",
+      "skuBase": "Artikulun əsası",
+      "skuBaseHint": "Ona ölçü əlavə olunacaq: BODY-WH-0-3M",
+      "addColorSizes": "Ölçülər",
+      "addColorAll": "Hamısını seç",
+      "addColorNone": "Hamısını sil",
+      "addColorNoSizes": "Ən azı bir ölçü seçin",
+      "addColorSkuRepeat": "{size} ölçüsündə eyni artikul var",
+      "addColorCreate": "{count} variant yarat",
+      "addColorCreateEmpty": "Yarat"
     },
     "Categories": {
       "title": "Kateqoriyalar",
@@ -441,6 +474,52 @@
       },
       "purchasesTitle": "Bu müştəri nə alıb",
       "noPurchase": "Müştərinin bu məhsula sifarişi yoxdur — alış olmadan rəy."
+    },
+    "Customers": {
+      "title": "Müştərilər",
+      "backToAdmin": "Admin panel",
+      "subtitle": "Hesabı olan alıcılar və qonaqlar. Hesabsız qonaqlar telefon nömrəsinə görə birləşdirilib.",
+      "searchPlaceholder": "Ad, telefon və ya email",
+      "search": "Axtar",
+      "resetSearch": "Axtarışı sıfırla",
+      "all": "Hamısı",
+      "registered": "Hesabı olan",
+      "guest": "Qonaqlar",
+      "kindRegistered": "hesab",
+      "kindGuest": "qonaq",
+      "adminBadge": "admin",
+      "colCustomer": "Müştəri",
+      "colContacts": "Əlaqə",
+      "colOrders": "Sifarişlər",
+      "colSpent": "Məbləğ",
+      "colLastOrder": "Son sifariş",
+      "noOrdersYet": "sifariş yoxdur",
+      "noName": "Adsız",
+      "open": "Aç",
+      "empty": "Hələ müştəri yoxdur",
+      "emptySearch": "«{query}» üzrə heç kim tapılmadı",
+      "registeredSince": "Hesab {date} tarixindən",
+      "guestNote": "Hesabı olmayan qonaq. Sifarişlər telefon nömrəsinə görə birləşdirilib — nömrə səhv yazılıbsa, eyni adamın iki kartı olacaq.",
+      "statOrders": "Sifariş",
+      "statSpent": "Alış məbləği",
+      "statAverage": "Orta çek",
+      "statLastOrder": "Son sifariş",
+      "spentHint": "ləğv edilənlər olmadan",
+      "cancelledCount": "{count} ləğv edilib",
+      "contactsTitle": "Əlaqə",
+      "noPhone": "Telefon göstərilməyib",
+      "otherNames": "Digər sifarişlərdə: {names}",
+      "addressesTitle": "Ünvanlar",
+      "addressesGuestHint": "Sifarişlərin çatdırıldığı yerlər",
+      "addressDefault": "əsas",
+      "noAddresses": "Ünvan yoxdur",
+      "ordersTitle": "Sifarişlər",
+      "noOrders": "Bu müştəri hələ heç nə sifariş etməyib",
+      "itemsCount": "{count} mövqe",
+      "reviewsTitle": "Rəylər",
+      "noReviews": "Rəy yoxdur",
+      "replied": "cavab var",
+      "notReplied": "cavabsız"
     }
   },
   "Notifications": {
@@ -500,7 +579,8 @@
       "empty_cart": "Səbət boşdur",
       "invalid_form": "Ad, telefon, şəhər və ünvanı doldurun",
       "unavailable": "Bəzi məhsullar stokda çatmır — səbətə qayıdın"
-    }
+    },
+    "itemsCount": "{count} məhsul"
   },
   "Order": {
     "title": "Sifariş qəbul edildi!",
@@ -562,7 +642,8 @@
       "ordersTitle": "Sifarişlər",
       "ordersEmpty": "Hələ sifariş yoxdur — rəsmiləşdirmə növbəti addımda əlavə olunacaq.",
       "addressesTitle": "Ünvanlar",
-      "addressesEmpty": "Hələ yadda saxlanmış ünvan yoxdur."
+      "addressesEmpty": "Hələ yadda saxlanmış ünvan yoxdur.",
+      "openAdmin": "Admin panel"
     }
   },
   "Cart": {

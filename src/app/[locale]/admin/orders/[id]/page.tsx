@@ -1,10 +1,19 @@
 import { notFound } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { Phone, Mail, MapPin, Gift, MessageSquare, User } from "lucide-react";
+import {
+  Phone,
+  Mail,
+  MapPin,
+  Gift,
+  MessageSquare,
+  User,
+  ChevronRight,
+} from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { getAdminOrderById } from "@/lib/admin/orders";
+import { customerKeyForOrder } from "@/lib/admin/customers";
 import { dateFormat, formatMoney } from "@/lib/format";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
 import { OrderStatusControl } from "@/components/admin/order-status-control";
@@ -25,6 +34,7 @@ export default async function AdminOrderDetailPage({
   if (!order) notFound();
 
   const t = await getTranslations("Admin.Orders");
+  const customerKey = customerKeyForOrder(order);
 
   const dateFmt = dateFormat(loc, {
     dateStyle: "medium",
@@ -124,6 +134,15 @@ export default async function AdminOrderDetailPage({
                 {order.customerEmail}
               </a>
             </p>
+          )}
+          {customerKey && (
+            <Link
+              href={`/admin/customers/${customerKey}`}
+              className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            >
+              {t("openCustomer")}
+              <ChevronRight className="size-3.5" aria-hidden />
+            </Link>
           )}
         </div>
 

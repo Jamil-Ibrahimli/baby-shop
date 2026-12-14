@@ -37,7 +37,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin", labelKey: "home", icon: LayoutDashboard },
   { href: "/admin/orders", labelKey: "orders", icon: ClipboardList },
   { href: "/admin/products", labelKey: "products", icon: Shirt },
-  { href: "/admin/customers", labelKey: "customers", icon: Users, soon: true },
+  { href: "/admin/customers", labelKey: "customers", icon: Users },
   { href: "/admin/categories", labelKey: "categories", icon: Boxes },
   { href: "/admin/discounts", labelKey: "discounts", icon: Percent, soon: true },
   { href: "/admin/banners", labelKey: "banners", icon: Images },
