@@ -11,6 +11,13 @@ function str(v: FormDataEntryValue | null): string {
   return String(v ?? "").trim();
 }
 
+// Категории видны по всей витрине (плитки главной, меню «Каталог» в шапке,
+// фильтры каталога) — обновляем общий layout, а не только страницу админки.
+function revalidateCategories() {
+  revalidatePath("/[locale]", "layout");
+  revalidatePath("/[locale]/admin/categories", "page");
+}
+
 // Собрать множество id-потомков категории (для защиты от циклов при смене родителя).
 async function collectDescendants(rootId: string): Promise<Set<string>> {
   const all = await prisma.category.findMany({
@@ -50,6 +57,13 @@ export async function saveCategory(
   const parentIdRaw = str(formData.get("parentId"));
   const parentId = parentIdRaw || null;
   const sortOrder = Number.parseInt(str(formData.get("sortOrder")), 10) || 0;
+  // Фото плитки: принимаем только адрес, выданный нашим роутом загрузки
+  // (относительный /uploads/… или https-ссылка хранилища) — не произвольный текст.
+  const imageRaw = str(formData.get("imageUrl"));
+  const imageUrl =
+    imageRaw && (imageRaw.startsWith("/") || imageRaw.startsWith("https://"))
+      ? imageRaw
+      : null;
 
   if (!nameRu || !nameAz) return { error: "name_required" };
   if (!slug) return { error: "slug_required" };
@@ -65,14 +79,14 @@ export async function saveCategory(
   const clash = await prisma.category.findUnique({ where: { slug } });
   if (clash && clash.id !== id) return { error: "slug_taken" };
 
-  const data = { slug, nameRu, nameAz, parentId, sortOrder };
+  const data = { slug, nameRu, nameAz, parentId, sortOrder, imageUrl };
   if (id) {
     await prisma.category.update({ where: { id }, data });
   } else {
     await prisma.category.create({ data });
   }
 
-  revalidatePath("/[locale]/admin/categories", "page");
+  revalidateCategories();
   return { ok: true };
 }
 
@@ -81,6 +95,6 @@ export async function deleteCategory(id: string): Promise<CategoryActionState> {
   // Товары этой категории получают categoryId=null, подкатегории становятся корневыми
   // (onDelete: SetNull в схеме) — данные не теряются.
   await prisma.category.delete({ where: { id } }).catch(() => {});
-  revalidatePath("/[locale]/admin/categories", "page");
+  revalidateCategories();
   return { ok: true };
 }

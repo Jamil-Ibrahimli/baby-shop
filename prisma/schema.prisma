@@ -89,6 +89,8 @@ model Category {
   nameRu    String
   nameAz    String
   sortOrder Int      @default(0)
+  // Фото плитки на главной (необязательно): нет фото — плитка текстовая.
+  imageUrl  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

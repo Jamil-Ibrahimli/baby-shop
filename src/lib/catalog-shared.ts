@@ -29,5 +29,7 @@ export type CatalogFilters = {
 export type CategoryNode = {
   slug: string;
   name: string;
+  /** Фото плитки на главной; null — плитка текстовая. */
+  imageUrl: string | null;
   children: CategoryNode[];
 };

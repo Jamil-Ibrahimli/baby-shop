@@ -10,6 +10,7 @@ export type CategoryNode = {
   nameAz: string;
   parentId: string | null;
   sortOrder: number;
+  imageUrl: string | null;
   productCount: number;
   depth: number;
 };
@@ -26,6 +27,7 @@ export async function getCategoriesFlat(): Promise<CategoryNode[]> {
       nameAz: true,
       parentId: true,
       sortOrder: true,
+      imageUrl: true,
       _count: { select: { products: true } },
     },
   });
@@ -47,6 +49,7 @@ export async function getCategoriesFlat(): Promise<CategoryNode[]> {
         nameAz: r.nameAz,
         parentId: r.parentId,
         sortOrder: r.sortOrder,
+        imageUrl: r.imageUrl,
         productCount: r._count.products,
         depth,
       });
