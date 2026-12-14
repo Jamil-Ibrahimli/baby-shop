@@ -70,7 +70,7 @@ export function CartItemRow({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
           href={`/product/${item.productSlug}`}
-          className="truncate text-sm font-medium hover:underline sm:text-base"
+          className="line-clamp-2 text-sm font-medium hover:underline sm:text-base"
         >
           {item.name}
         </Link>
@@ -109,7 +109,7 @@ export function CartItemRow({
               onClick={() => setQty(item.quantity - 1)}
               disabled={isPending || !item.available || item.quantity <= 1}
               aria-label="-"
-              className="flex size-8 items-center justify-center rounded-full disabled:opacity-40"
+              className="flex size-9 items-center justify-center rounded-full disabled:opacity-40 sm:size-8"
             >
               <Minus className="size-3.5" />
             </button>
@@ -121,7 +121,7 @@ export function CartItemRow({
               onClick={() => setQty(item.quantity + 1)}
               disabled={isPending || !item.available || atMax}
               aria-label="+"
-              className="flex size-8 items-center justify-center rounded-full disabled:opacity-40"
+              className="flex size-9 items-center justify-center rounded-full disabled:opacity-40 sm:size-8"
             >
               <Plus className="size-3.5" />
             </button>
@@ -131,7 +131,9 @@ export function CartItemRow({
             type="button"
             onClick={remove}
             disabled={isPending}
-            className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-destructive"
+            // На телефоне подпись скрыта — кнопка-иконка, поэтому область нажатия
+            // задана размером (40 px), а не текстом.
+            className="inline-flex size-10 items-center justify-center gap-1 rounded-full text-xs text-muted-foreground transition-colors hover:text-destructive sm:size-auto"
           >
             <Trash2 className="size-4" aria-hidden />
             <span className="sr-only sm:not-sr-only">{t("remove")}</span>

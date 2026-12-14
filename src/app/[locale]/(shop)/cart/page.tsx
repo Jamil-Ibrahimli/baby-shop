@@ -40,8 +40,8 @@ export default async function CartPage({
   }
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
-      <h1 className="mb-6 text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
+    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <h1 className="mb-4 sm:mb-6 text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="divide-y divide-border">
@@ -68,15 +68,31 @@ export default async function CartPage({
                 <span>−{formatPrice(cart.savingsMinor, loc)}</span>
               </p>
             )}
-            <Link
-              href="/checkout"
-              className={buttonVariants({
-                size: "lg",
-                className: "w-full rounded-full",
-              })}
+            {/* На телефоне кнопка с суммой — липкая панель над нижней
+                навигацией (fixed до sm; data-buy-bar растит спейсер в layout):
+                при длинной корзине до сводки внизу пришлось бы листать. */}
+            <div
+              data-buy-bar
+              className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 border-t border-border/60 bg-card/95 px-4 py-2.5 backdrop-blur sm:static sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
             >
-              {t("checkout")}
-            </Link>
+              <div className="flex flex-col leading-tight sm:hidden">
+                <span className="text-xs text-muted-foreground">
+                  {t("subtotal")}
+                </span>
+                <span className="text-lg font-bold whitespace-nowrap">
+                  {formatPrice(cart.subtotalMinor, loc)}
+                </span>
+              </div>
+              <Link
+                href="/checkout"
+                className={buttonVariants({
+                  size: "lg",
+                  className: "h-11 flex-1 rounded-full sm:w-full",
+                })}
+              >
+                {t("checkout")}
+              </Link>
+            </div>
           </div>
         </aside>
       </div>
