@@ -60,6 +60,10 @@ export function ProductForm({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // Пока админ не пытался сохранить, совпадение вариантов — рабочий момент
+  // (только что продублировал и сейчас поменяет размер), его показываем мягко.
+  // После попытки сохранить с совпадением — это уже ошибка, подсветка красная.
+  const [triedSaveWithDupes, setTriedSaveWithDupes] = useState(false);
 
   const [f, setF] = useState<ProductFormInitial>(initial);
   const set = <K extends keyof ProductFormInitial>(
@@ -74,6 +78,7 @@ export function ProductForm({
     // Два варианта с одной парой «размер + цвет» БД не примет (уникальный индекс),
     // поэтому останавливаемся до запроса: строки уже подсвечены в редакторе.
     if (findDuplicateComboIndexes(f.variants).size > 0) {
+      setTriedSaveWithDupes(true);
       setError(t("Errors.variant_combo_dup"));
       return;
     }
@@ -250,6 +255,7 @@ export function ProductForm({
           variants={f.variants}
           onChange={(v) => set("variants", v)}
           showStockHint={isEditing}
+          strict={triedSaveWithDupes}
         />
       </Section>
 

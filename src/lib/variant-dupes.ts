@@ -22,10 +22,34 @@ export function findDuplicateComboIndexes(variants: VariantCombo[]): Set<number>
   );
 }
 
-// Индексы вариантов с повторяющимся артикулом. Сравниваем как на сервере —
-// по обрезанной строке, с учётом регистра (SKU в БД уникален глобально).
-export function findDuplicateSkuIndexes(variants: { sku: string }[]): Set<number> {
-  return collectDuplicates(variants, (v) => v.sku.trim() || null);
+// Для подсветки в форме: «индекс повтора → индекс варианта, с которым он
+// совпал». Ругаем только ПОЗДНИЙ вариант, а первый считаем оригиналом: копия
+// всегда встаёт под оригиналом, поэтому поздний — это и есть копия, которую
+// надо поправить. Подсветка обеих карточек не давала понять, какую из них трогать.
+export function findComboConflicts(variants: VariantCombo[]): Map<number, number> {
+  return collectConflicts(variants, (v) =>
+    v.colorRu.trim() ? variantComboKey(v) : null,
+  );
+}
+
+export function findSkuConflicts(variants: { sku: string }[]): Map<number, number> {
+  return collectConflicts(variants, (v) => v.sku.trim() || null);
+}
+
+function collectConflicts<T>(
+  items: T[],
+  keyOf: (item: T) => string | null,
+): Map<number, number> {
+  const firstSeen = new Map<string, number>();
+  const conflicts = new Map<number, number>();
+  items.forEach((item, index) => {
+    const key = keyOf(item);
+    if (key === null) return;
+    const first = firstSeen.get(key);
+    if (first === undefined) firstSeen.set(key, index);
+    else conflicts.set(index, first);
+  });
+  return conflicts;
 }
 
 function collectDuplicates<T>(
