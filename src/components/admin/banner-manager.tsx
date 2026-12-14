@@ -1,11 +1,10 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDown, ArrowUp, ImageOff, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { compressImage } from "@/lib/image-compress";
 import {
   saveBanner,
   deleteBanner,
@@ -17,6 +16,7 @@ import {
   DEFAULT_BANNER_TEXT_POSITION,
 } from "@/lib/banner-types";
 import { CheckField, SelectField, TextField } from "./form-fields";
+import { ImagePicker } from "./image-picker";
 import type { AdminBanner } from "@/lib/admin/banners";
 
 // Черновик баннера в форме. Пустой id — ещё не сохранённый (новый) баннер.
@@ -226,9 +226,14 @@ function BannerCard({
         </div>
       </header>
 
-      <BannerImagePicker
+      <ImagePicker
         url={f.imageUrl}
         onChange={(url) => set("imageUrl", url)}
+        labels={{
+          upload: t("uploadImage"),
+          replace: t("replaceImage"),
+          hint: t("imageHint"),
+        }}
       />
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -322,85 +327,3 @@ function BannerCard({
   );
 }
 
-// Одна картинка баннера: загрузка через тот же роут, что и фото товаров
-// (там же проверка прав, типа и размера). Перед отправкой сжимаем в браузере.
-function BannerImagePicker({
-  url,
-  onChange,
-}: {
-  url: string;
-  onChange: (url: string) => void;
-}) {
-  const t = useTranslations("Admin.Banners");
-  const tp = useTranslations("Admin.Products");
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function upload(file: File | undefined) {
-    if (!file) return;
-    setError(null);
-    setBusy(true);
-    try {
-      const fd = new FormData();
-      fd.set("file", await compressImage(file));
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: fd,
-      });
-      if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as {
-          error?: string;
-          detail?: string;
-        };
-        setError(
-          [tp(`UploadErrors.${data.error ?? "failed"}`), data.detail]
-            .filter(Boolean)
-            .join(" — "),
-        );
-        return;
-      }
-      const data = (await res.json()) as { url: string };
-      onChange(data.url);
-    } finally {
-      setBusy(false);
-      if (inputRef.current) inputRef.current.value = "";
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={url}
-          alt=""
-          className="aspect-[16/7] w-full rounded-xl border border-border object-cover"
-        />
-      ) : (
-        <div className="flex aspect-[16/7] w-full items-center justify-center rounded-xl border border-dashed border-input bg-surface text-muted-foreground">
-          <ImageOff className="size-6" aria-hidden />
-        </div>
-      )}
-
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        disabled={busy}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-input py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:bg-primary-soft/50 hover:text-primary disabled:opacity-60"
-      >
-        <Upload className="size-4" aria-hidden />
-        {busy ? tp("uploading") : url ? t("replaceImage") : t("uploadImage")}
-      </button>
-      <p className="text-xs text-muted-foreground">{t("imageHint")}</p>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(e) => upload(e.target.files?.[0])}
-      />
-      {error && <p className="text-sm text-destructive">{error}</p>}
-    </div>
-  );
-}
