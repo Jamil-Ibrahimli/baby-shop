@@ -225,7 +225,7 @@ export function ProductVariantSelector({
       </div>
 
       {/* Размер */}
-      <div id={sizeBlockId} className="scroll-mt-24">
+      <div id={sizeBlockId} className="scroll-mt-[calc(var(--header-h,3.5rem)+2.5rem)]">
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="text-sm font-medium">{t("selectSize")}</span>
           {sizeGuideSlot}

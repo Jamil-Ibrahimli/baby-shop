@@ -10,11 +10,17 @@ import { AccountMenu } from "@/components/layout/account-menu";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { HidingHeader } from "@/components/layout/hiding-header";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
+import { AnnouncementBar } from "@/components/layout/announcement-bar";
+import { getActiveAnnouncements } from "@/lib/announcements";
+import type { Locale } from "@/i18n/routing";
 
 // Шапка сайта: бренд, каталог, язык, аккаунт, «колокольчик» покупателя, корзина.
-export async function SiteHeader() {
+export async function SiteHeader({ locale }: { locale: Locale }) {
   const t = await getTranslations("Header");
-  const count = await getCartCount();
+  const [count, announcements] = await Promise.all([
+    getCartCount(),
+    getActiveAnnouncements(locale),
+  ]);
   const session = await auth();
   // Роль нужна меню профиля: у админа там появляется вход в админку.
   const isAdmin = session?.user?.role === "admin";
@@ -37,6 +43,11 @@ export async function SiteHeader() {
     // HidingHeader: ему нужен клиент, а здесь серверные запросы к сессии,
     // корзине и уведомлениям. Содержимое уходит туда через children.
     <>
+      {/* Бегущая строка — в самом верху страницы, НАД шапкой и не липкая:
+          при прокрутке уезжает и больше не возвращается, а шапка остаётся.
+          Так принято у магазинов, и место на экране тратится один раз.
+          Нет включённых фраз — нет полосы. */}
+      <AnnouncementBar items={announcements} label={t("announcements")} />
       <HidingHeader className="bg-surface/80 backdrop-blur dark:bg-card/85">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-4 sm:px-6">
           <Link href="/" aria-label={t("home")} className="shrink-0">

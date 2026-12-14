@@ -4,6 +4,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Бегущая строка под шапкой (AnnouncementBar). Лента содержит ДВЕ одинаковые
+   копии фраз, поэтому сдвиг ровно на половину ширины незаметно замыкает круг.
+   Скорость задаёт сам компонент через --marquee-duration (по длине текста). */
+@theme {
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

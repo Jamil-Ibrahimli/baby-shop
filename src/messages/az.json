@@ -198,7 +198,8 @@
     "notifications": "Bildirişlər",
     "tabHome": "Əsas",
     "tabProfile": "Profil",
-    "mobileNav": "Əsas naviqasiya"
+    "mobileNav": "Əsas naviqasiya",
+    "announcements": "Mağaza elanları"
   },
   "Admin": {
     "title": "Admin panel",
@@ -228,7 +229,8 @@
       "notifications": "Bildirişlər",
       "settings": "Tənzimləmələr",
       "banners": "Bannerlər",
-      "reviews": "Rəylər"
+      "reviews": "Rəylər",
+      "announcements": "Qaçan sətir"
     },
     "Orders": {
       "title": "Sifarişlər",
@@ -520,6 +522,37 @@
       "noReviews": "Rəy yoxdur",
       "replied": "cavab var",
       "notReplied": "cavabsız"
+    },
+    "Announcements": {
+      "title": "Qaçan sətir",
+      "backToAdmin": "Admin panel",
+      "lead": "Saytın başlığı altındakı firuzəyi zolaqda qısa ifadələr. Alıcı ifadələri saytda seçdiyi dildə görür. Sıranı oxlarla dəyişin.",
+      "empty": "Hələ ifadə yoxdur — zolaq saytda göstərilmir. İlkini əlavə edin.",
+      "visibleCount": "Saytda {total} ifadədən {visible} göstərilir",
+      "add": "İfadə əlavə et",
+      "newItem": "Yeni ifadə",
+      "itemNumber": "İfadə {number}",
+      "hidden": "gizlədilib",
+      "textRu": "Mətn (rus.)",
+      "textAz": "Mətn (azərb.)",
+      "placeholderRu": "Например: Бесплатная доставка от 50 ₼",
+      "placeholderAz": "Məsələn: 50 ₼-dan pulsuz çatdırılma",
+      "isActive": "Saytda dərhal göstər",
+      "isActiveHint": "İşarəsiz ifadə gizli saxlanılacaq — lazım olanda onu yandırın.",
+      "hide": "Gizlət",
+      "show": "Göstər",
+      "moveUp": "Yuxarı",
+      "moveDown": "Aşağı",
+      "save": "Yadda saxla",
+      "create": "Əlavə et",
+      "cancel": "Ləğv et",
+      "delete": "Sil",
+      "confirmDelete": "Bu ifadə silinsin? Müvəqqəti yığışdırmaq istəyirsinizsə, «Gizlət» düyməsini basın.",
+      "Errors": {
+        "text_required": "Mətni hər iki dildə doldurun — əks halda saytın bir versiyasında boş qalacaq.",
+        "text_too_long": "Çox uzundur: 120 simvoldan çox olmamalıdır. Hərəkətdə uzun ifadə oxunmur.",
+        "generic": "Yadda saxlamaq alınmadı. Yenidən cəhd edin."
+      }
     }
   },
   "Notifications": {

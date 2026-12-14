@@ -51,7 +51,7 @@ export default async function CartPage({
         </div>
 
         <aside>
-          <div className="sticky top-20 flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+          <div className="sticky top-[calc(var(--header-h,3.5rem)+1.5rem)] flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
             {cart.hasIssues && (
               <p className="text-sm text-muted-foreground">{t("issuesNote")}</p>
             )}

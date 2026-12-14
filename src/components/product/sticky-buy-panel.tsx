@@ -3,8 +3,10 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-/** Отступ сверху, когда колонка помещается в экран: под шапку. */
-const TOP_GAP_PX = 72;
+/** Воздух между шапкой и колонкой. Высоту самой шапки берём из --header-h. */
+const GAP_UNDER_HEADER_PX = 16;
+/** Пока переменная не выставлена — высота шапки без бегущей строки. */
+const FALLBACK_HEADER_PX = 56;
 
 /** Воздух снизу, чтобы низ колонки не прилипал вплотную к краю окна. */
 const BOTTOM_GAP_PX = 16;
@@ -54,7 +56,13 @@ export function StickyBuyPanel({
         return;
       }
       const fits = window.innerHeight - element.offsetHeight - BOTTOM_GAP_PX;
-      element.style.top = `${Math.min(TOP_GAP_PX, fits)}px`;
+      const headerPx =
+        parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--header-h",
+          ),
+        ) || FALLBACK_HEADER_PX;
+      element.style.top = `${Math.min(headerPx + GAP_UNDER_HEADER_PX, fits)}px`;
     }
 
     measure();

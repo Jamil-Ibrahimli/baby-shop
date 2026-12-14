@@ -59,6 +59,7 @@ async function main() {
   await prisma.category.deleteMany();
   await prisma.address.deleteMany();
   await prisma.user.deleteMany();
+  await prisma.announcementItem.deleteMany();
 
   // ── Пользователи ────────────────────────────────────────
   // Демо-пароли (для входа при разработке): admin — admin1234, покупатели — password.
@@ -299,6 +300,27 @@ async function main() {
         title: "Отличный подарок",
         body: "Подарили на выписку — восторг. Упаковка приятная.",
         isVerifiedPurchase: true,
+      },
+    ],
+  });
+
+  // Бегущая строка под шапкой (админка → «Бегущая строка»).
+  await prisma.announcementItem.createMany({
+    data: [
+      {
+        textRu: "Доставка по Баку — 1 день",
+        textAz: "Bakı üzrə çatdırılma — 1 gün",
+        sortOrder: 1,
+      },
+      {
+        textRu: "Оплата при получении",
+        textAz: "Ödəniş çatdırılma zamanı",
+        sortOrder: 2,
+      },
+      {
+        textRu: "Новая коллекция уже в каталоге",
+        textAz: "Yeni kolleksiya artıq kataloqdadır",
+        sortOrder: 3,
       },
     ],
   });

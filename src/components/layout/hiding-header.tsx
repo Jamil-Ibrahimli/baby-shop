@@ -37,6 +37,7 @@ export function HidingHeader({
   // Последнюю позицию держим в ref, а не в состоянии: она меняется на каждый
   // кадр прокрутки, и перерисовывать шапку из-за неё незачем.
   const lastY = useRef(0);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     lastY.current = window.scrollY;
@@ -81,8 +82,27 @@ export function HidingHeader({
     };
   }, [hidden]);
 
+  // Высота шапки зависит от содержимого (есть ли бегущая строка), поэтому
+  // публикуем её CSS-переменной --header-h на <html>: липкие панели и якоря
+  // встают ровно под шапку, а не под угаданное число пикселей.
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const publish = () =>
+      root.style.setProperty("--header-h", `${el.offsetHeight}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--header-h");
+    };
+  }, []);
+
   return (
     <header
+      ref={headerRef}
       className={cn(
         "sticky top-0 z-40 transition-transform duration-300 motion-reduce:transition-none",
         hidden ? "-translate-y-full" : "translate-y-0",

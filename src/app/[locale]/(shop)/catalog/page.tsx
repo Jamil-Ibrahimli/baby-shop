@@ -117,7 +117,7 @@ export default async function CatalogPage({
             {/* Мобильная панель «Фильтры · Сортировка» — липкая. Встаёт под
                 шапку, а когда шапка уехала при прокрутке вниз (атрибут
                 data-header-hidden ставит HidingHeader), поднимается к краю. */}
-            <div className="sticky top-14 z-30 -mx-4 mb-3 flex gap-2 bg-background/95 px-4 py-2 backdrop-blur transition-[top] duration-300 motion-reduce:transition-none sm:mx-0 sm:rounded-2xl sm:bg-surface/95 sm:px-0 lg:hidden [[data-header-hidden=true]_&]:top-0">
+            <div className="sticky top-[var(--header-h,3.5rem)] z-30 -mx-4 mb-3 flex gap-2 bg-background/95 px-4 py-2 backdrop-blur transition-[top] duration-300 motion-reduce:transition-none sm:mx-0 sm:rounded-2xl sm:bg-surface/95 sm:px-0 lg:hidden [[data-header-hidden=true]_&]:top-0">
               <div className="flex-1">
                 <CatalogFiltersPanel
                   variant="mobile"

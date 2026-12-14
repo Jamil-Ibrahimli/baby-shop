@@ -8,6 +8,7 @@ import {
   Boxes,
   Percent,
   Images,
+  Megaphone,
   MessageSquareText,
   FileText,
   BarChart3,
@@ -41,6 +42,11 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/categories", labelKey: "categories", icon: Boxes },
   { href: "/admin/discounts", labelKey: "discounts", icon: Percent, soon: true },
   { href: "/admin/banners", labelKey: "banners", icon: Images },
+  {
+    href: "/admin/announcements",
+    labelKey: "announcements",
+    icon: Megaphone,
+  },
   {
     href: "/admin/reviews",
     labelKey: "reviews",

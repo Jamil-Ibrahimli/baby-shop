@@ -26,7 +26,7 @@ export default async function ShopLayout({
   // и со страницы товара, и из любого будущего места.
   return (
     <ToastProvider closeLabel={t("close")}>
-      <SiteHeader />
+      <SiteHeader locale={loc} />
       {children}
       <SiteFooter locale={loc} />
       {/* Место под нижнюю панель навигации телефона (fixed, MobileTabBar):

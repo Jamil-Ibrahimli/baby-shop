@@ -110,7 +110,7 @@ export default async function CheckoutPage({
 
         {/* Сводка заказа (десктоп) */}
         <aside className="hidden lg:block">
-          <div className="sticky top-20 flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
+          <div className="sticky top-[calc(var(--header-h,3.5rem)+1.5rem)] flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
             <h2 className="text-base font-semibold">{t("summaryTitle")}</h2>
             {summaryList}
             <div className="mt-1 flex items-center justify-between border-t border-border pt-3 text-lg font-semibold">

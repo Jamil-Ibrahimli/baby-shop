@@ -415,6 +415,23 @@ model Banner {
   @@index([isActive, sortOrder])
 }
 
+// Фраза бегущей строки под шапкой витрины («Доставка по Баку — 1 день»).
+// Управляется из админки: добавить, скрыть (isActive), удалить, порядок.
+// Текст на двух языках — витрина берёт поле своей локали.
+model AnnouncementItem {
+  id     String @id @default(cuid())
+  textRu String
+  textAz String
+
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
 // ─────────────────────────────────────────────────────────────
 // Уведомления (in-app). Telegram-уведомления шлёт сервис отдельно.
 // ─────────────────────────────────────────────────────────────
