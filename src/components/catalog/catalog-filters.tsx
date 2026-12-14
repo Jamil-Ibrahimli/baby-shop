@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { RotateCcw, ChevronDown } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -29,6 +29,8 @@ type Props = {
   withHeader?: boolean;
   /** Вызывается после применения — чтобы закрыть мобильную панель. */
   onApplied?: () => void;
+  /** В нижнем листе телефона кнопка «Применить» прилипает к низу — список длинный, листать до неё неудобно. */
+  stickyApply?: boolean;
 };
 
 // Сворачиваемая секция фильтра с заголовком и стрелкой.
@@ -63,8 +65,16 @@ function FilterSection({
 }
 
 // Рекурсивный рендер опций категорий с отступом по глубине.
-function CategoryOptions({ node, depth }: { node: CategoryNode; depth: number }) {
-  const id = `cat-${node.slug}`;
+function CategoryOptions({
+  node,
+  depth,
+  uid,
+}: {
+  node: CategoryNode;
+  depth: number;
+  uid: string;
+}) {
+  const id = `${uid}-cat-${node.slug}`;
   return (
     <>
       <div className="flex items-center gap-2" style={{ paddingLeft: depth * 16 }}>
@@ -74,7 +84,7 @@ function CategoryOptions({ node, depth }: { node: CategoryNode; depth: number })
         </Label>
       </div>
       {node.children.map((child) => (
-        <CategoryOptions key={child.slug} node={child} depth={depth + 1} />
+        <CategoryOptions key={child.slug} node={child} depth={depth + 1} uid={uid} />
       ))}
     </>
   );
@@ -87,8 +97,14 @@ export function CatalogFilters({
   filters,
   withHeader = true,
   onApplied,
+  stickyApply = false,
 }: Props) {
   const t = useTranslations("Catalog");
+  // Форма живёт на странице ДВАЖДЫ: в сайдбаре десктопа (скрыт на телефоне) и
+  // в нижнем листе. С постоянными id подпись указывала на первый элемент с
+  // таким id — скрытый, и нажатие на «Только со скидкой» или «6–9 мес»
+  // переключало флажок не в той форме. Префикс useId делает id уникальными.
+  const uid = useId();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -165,11 +181,11 @@ export function CatalogFilters({
       {/* Акции — отдельной строкой над остальными фильтрами, это «горячий» отбор */}
       <div className="flex items-center gap-2 rounded-xl bg-secondary-light px-3 py-2.5">
         <Checkbox
-          id="filter-sale"
+          id={`${uid}-sale`}
           checked={onSale}
           onCheckedChange={(next) => setOnSale(next === true)}
         />
-        <Label htmlFor="filter-sale" className="font-medium">
+        <Label htmlFor={`${uid}-sale`} className="font-medium">
           {t("Filters.onSale")}
         </Label>
       </div>
@@ -182,13 +198,13 @@ export function CatalogFilters({
           className="gap-2"
         >
           <div className="flex items-center gap-2">
-            <RadioGroupItem value="" id="cat-all" />
-            <Label htmlFor="cat-all" className="font-normal">
+            <RadioGroupItem value="" id={`${uid}-cat-all`} />
+            <Label htmlFor={`${uid}-cat-all`} className="font-normal">
               {t("Filters.allCategories")}
             </Label>
           </div>
           {categoryTree.map((node) => (
-            <CategoryOptions key={node.slug} node={node} depth={0} />
+            <CategoryOptions key={node.slug} node={node} depth={0} uid={uid} />
           ))}
         </RadioGroup>
       </FilterSection>
@@ -197,7 +213,7 @@ export function CatalogFilters({
       <FilterSection title={t("Filters.size")}>
         <div className="grid grid-cols-2 gap-2">
           {SIZE_CODES.map((code) => {
-            const id = `size-${code}`;
+            const id = `${uid}-size-${code}`;
             const label =
               locale === "az"
                 ? SIZE_TABLE[code].labelAz
@@ -222,7 +238,7 @@ export function CatalogFilters({
       <FilterSection title={t("Filters.safety")}>
         <div className="flex flex-col gap-2">
           {SAFETY_FILTERS.map((key) => {
-            const id = `safety-${key}`;
+            const id = `${uid}-safety-${key}`;
             return (
               <div key={key} className="flex items-center gap-2">
                 <Checkbox
@@ -258,9 +274,16 @@ export function CatalogFilters({
         </FilterSection>
       )}
 
-      <Button onClick={apply} className="mt-1 w-full rounded-full">
-        {t("Filters.apply")}
-      </Button>
+      <div
+        className={cn(
+          stickyApply &&
+            "sticky bottom-0 -mx-5 border-t border-border/60 bg-popover px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]",
+        )}
+      >
+        <Button onClick={apply} className="mt-1 h-11 w-full rounded-full">
+          {t("Filters.apply")}
+        </Button>
+      </div>
     </div>
   );
 }

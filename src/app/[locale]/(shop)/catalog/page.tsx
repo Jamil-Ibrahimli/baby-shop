@@ -57,15 +57,24 @@ export default async function CatalogPage({
     ? findCategoryName(categoryTree, filters.category)
     : null;
 
+  // Число применённых фильтров — на кнопке «Фильтры» в мобильной панели.
+  const activeCount =
+    (filters.category ? 1 : 0) +
+    filters.sizes.length +
+    filters.safety.length +
+    (filters.onSale ? 1 : 0) +
+    (filters.minPrice !== undefined || filters.maxPrice !== undefined ? 1 : 0);
+
   // Смена фильтров меняет key → Suspense показывает скелетоны, пока грузится сетка.
   const suspenseKey = JSON.stringify(filters);
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
-      {/* Хлебные крошки */}
+      {/* Хлебные крошки — на телефоне скрыты: путь «Главная → Каталог» и так
+          даёт нижняя панель, а строка съедала место над товарами. */}
       <nav
         aria-label="breadcrumb"
-        className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
+        className="mb-4 hidden flex-wrap items-center gap-1.5 text-xs text-muted-foreground sm:flex"
       >
         <Link href="/" className="inline-flex items-center gap-1 hover:text-foreground">
           <Home className="size-3.5" aria-hidden />
@@ -80,30 +89,59 @@ export default async function CatalogPage({
       </nav>
 
       {/* Заголовок с маскотом */}
-      <header className="mb-6 flex items-center gap-4">
-        <CloudMascot className="size-14 shrink-0 sm:size-16" />
+      <header className="mb-4 flex items-center gap-3 sm:mb-6 sm:gap-4">
+        <CloudMascot className="size-11 shrink-0 sm:size-16" />
         <div>
           <h1 className="font-heading text-2xl font-extrabold sm:text-4xl">
             {t("heading")}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("lead")}</p>
+          <p className="mt-1 hidden text-sm text-muted-foreground sm:block">{t("lead")}</p>
         </div>
       </header>
 
       {/* Панель-подложка: фильтры + товары + плашка доверия на одном мягком фоне.
           Без рамки и тени — глубину дают белые карточки поверх подложки
-          (тот же приём, что в админке: bg-surface + белые карточки). */}
-      <div className="rounded-3xl bg-surface p-3 sm:p-5">
+          (тот же приём, что в админке: bg-surface + белые карточки).
+          На телефоне подложки нет: её отступы съедали ширину, а двум колонкам
+          карточек каждый пиксель нужен. */}
+      <div className="sm:rounded-3xl sm:bg-surface sm:p-5">
         <div className="grid gap-5 lg:grid-cols-[260px_1fr] lg:gap-6">
           <CatalogFiltersPanel
+            variant="desktop"
             locale={loc}
             categoryTree={categoryTree}
             priceBounds={priceBounds}
             filters={filters}
           />
           <section>
-            {/* Тулбар: активные фильтры + сортировка */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            {/* Мобильная панель «Фильтры · Сортировка» — липкая. Встаёт под
+                шапку, а когда шапка уехала при прокрутке вниз (атрибут
+                data-header-hidden ставит HidingHeader), поднимается к краю. */}
+            <div className="sticky top-14 z-30 -mx-4 mb-3 flex gap-2 bg-background/95 px-4 py-2 backdrop-blur transition-[top] duration-300 motion-reduce:transition-none sm:mx-0 sm:rounded-2xl sm:bg-surface/95 sm:px-0 lg:hidden [[data-header-hidden=true]_&]:top-0">
+              <div className="flex-1">
+                <CatalogFiltersPanel
+                  variant="mobile"
+                  activeCount={activeCount}
+                  locale={loc}
+                  categoryTree={categoryTree}
+                  priceBounds={priceBounds}
+                  filters={filters}
+                />
+              </div>
+              <CatalogSort current={filters.sort} compact className="h-10 flex-1" />
+            </div>
+            {/* Чипсы применённых фильтров на телефоне — отдельной строкой;
+                пустая строка схлопывается (empty:hidden). */}
+            <div className="mb-3 empty:hidden lg:hidden">
+              <ActiveFilters
+                filters={filters}
+                categoryName={categoryName}
+                locale={loc}
+              />
+            </div>
+
+            {/* Тулбар десктопа: активные фильтры + сортировка */}
+            <div className="mb-4 hidden flex-wrap items-center justify-between gap-3 lg:flex">
               <ActiveFilters
                 filters={filters}
                 categoryName={categoryName}
