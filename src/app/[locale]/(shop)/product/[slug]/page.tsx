@@ -46,7 +46,8 @@ export default async function ProductPage({ params }: PageParams) {
   if (!(await productExists(slug))) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-6 sm:px-6 sm:py-8">
+      {/* На телефоне сверху без отступа: фото во всю ширину встаёт прямо под шапку. */}
       {/* Данные грузятся внутри Suspense → скелетон при переходе. */}
       <Suspense fallback={<ProductSkeleton />}>
         <ProductContent slug={slug} locale={loc} />

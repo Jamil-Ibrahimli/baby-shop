@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useId, useMemo, useState, useTransition } from "react";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -40,6 +40,7 @@ export function ProductVariantSelector({
   const toast = useToast();
   const { setColorKey } = useColorSelection();
   const [isPending, startTransition] = useTransition();
+  const sizeBlockId = useId();
 
   const sizes = useMemo(() => {
     const seen = new Map<string, { code: string; label: string }>();
@@ -114,13 +115,24 @@ export function ProductVariantSelector({
   }
 
   const cartLink = (
-    <Link href="/cart" className="text-sm font-medium underline underline-offset-4">
+    <Link
+      href="/cart"
+      className="text-sm font-medium underline underline-offset-4"
+    >
       {t("goToCart")}
     </Link>
   );
 
   function handleAdd() {
-    if (!selected) return;
+    // На телефоне кнопка живёт в нижней панели, а выбор размера может быть
+    // далеко вверху. Поэтому до выбора кнопка не мёртвая: она возвращает к
+    // размерам — иначе непонятно, почему ничего не происходит.
+    if (!selected) {
+      document
+        .getElementById(sizeBlockId)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     startTransition(async () => {
       const res = await addToCart(selected.id, effectiveQty);
 
@@ -213,7 +225,7 @@ export function ProductVariantSelector({
       </div>
 
       {/* Размер */}
-      <div>
+      <div id={sizeBlockId} className="scroll-mt-24">
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="text-sm font-medium">{t("selectSize")}</span>
           {sizeGuideSlot}
@@ -230,7 +242,7 @@ export function ProductVariantSelector({
                 aria-pressed={isActive}
                 onClick={() => selectSize(s.code)}
                 className={cn(
-                  "rounded-full border px-3 py-1.5 text-sm transition-colors",
+                  "rounded-full border px-3.5 py-2 text-sm transition-colors sm:px-3 sm:py-1.5",
                   isActive
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border hover:border-foreground",
@@ -269,7 +281,7 @@ export function ProductVariantSelector({
                 aria-pressed={isActive}
                 onClick={() => selectColor(c.color, c.colorKey)}
                 className={cn(
-                  "flex w-20 flex-col items-center gap-1 rounded-xl border bg-card p-1.5 text-xs transition-colors",
+                  "flex w-24 flex-col items-center gap-1 rounded-xl border bg-card p-1.5 text-xs transition-colors",
                   isActive
                     ? "border-primary ring-2 ring-primary/40"
                     : "border-border hover:border-foreground",
@@ -295,7 +307,9 @@ export function ProductVariantSelector({
                 </span>
                 <span
                   className={cn(
-                    "w-full truncate text-center",
+                    // Две строки вместо одной с многоточием, плитка 96 px:
+                    // «Разноцветный» целиком помещается в строку.
+                    "line-clamp-2 w-full break-words text-center leading-tight",
                     !enabled && "line-through",
                   )}
                   title={c.color}
@@ -310,41 +324,64 @@ export function ProductVariantSelector({
 
       <div className="text-sm">{stockNode}</div>
 
-      {/* Количество + В корзину */}
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-4">
-          <div
-            className="inline-flex items-center rounded-full border border-border"
-            role="group"
-            aria-label={t("quantity")}
+      {/* Количество + В корзину. На десктопе — одна строка. На телефоне
+          кнопка с ценой уезжает в ЛИПКУЮ панель над нижней навигацией (тот же
+          элемент, просто fixed до sm) — купить можно из любого места страницы,
+          не возвращаясь к началу. Степпер количества остаётся в потоке. */}
+      <div className="flex items-center gap-4">
+        <div
+          className="inline-flex items-center rounded-full border border-border"
+          role="group"
+          aria-label={t("quantity")}
+        >
+          <button
+            type="button"
+            onClick={() => changeQty(-1)}
+            disabled={!canBuy || effectiveQty <= 1}
+            aria-label="-"
+            className="flex size-10 items-center justify-center rounded-full disabled:opacity-40 sm:size-9"
           >
-            <button
-              type="button"
-              onClick={() => changeQty(-1)}
-              disabled={!canBuy || effectiveQty <= 1}
-              aria-label="-"
-              className="flex size-9 items-center justify-center rounded-full disabled:opacity-40"
-            >
-              <Minus className="size-4" />
-            </button>
-            <span className="min-w-8 text-center text-sm tabular-nums">
-              {effectiveQty}
-            </span>
-            <button
-              type="button"
-              onClick={() => changeQty(1)}
-              disabled={!canBuy || effectiveQty >= addable}
-              aria-label="+"
-              className="flex size-9 items-center justify-center rounded-full disabled:opacity-40"
-            >
-              <Plus className="size-4" />
-            </button>
-          </div>
+            <Minus className="size-4" />
+          </button>
+          <span className="min-w-8 text-center text-sm tabular-nums">
+            {effectiveQty}
+          </span>
+          <button
+            type="button"
+            onClick={() => changeQty(1)}
+            disabled={!canBuy || effectiveQty >= addable}
+            aria-label="+"
+            className="flex size-10 items-center justify-center rounded-full disabled:opacity-40 sm:size-9"
+          >
+            <Plus className="size-4" />
+          </button>
+        </div>
 
+        <div
+          data-buy-bar
+          className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 border-t border-border/60 bg-card/95 px-4 py-2.5 backdrop-blur sm:static sm:z-auto sm:flex-1 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
+        >
+          {/* Цена в панели — только на телефоне: на десктопе она и так видна выше. */}
+          <div className="flex min-w-0 flex-col leading-tight sm:hidden">
+            <span
+              className={cn(
+                "text-lg font-bold whitespace-nowrap",
+                percent !== null && "text-primary",
+              )}
+            >
+              {priceLabel}
+            </span>
+            {oldPriceLabel && (
+              <span className="text-xs whitespace-nowrap text-muted-foreground line-through">
+                {oldPriceLabel}
+              </span>
+            )}
+          </div>
           <Button
             size="lg"
-            className="flex-1 rounded-full sm:flex-none"
-            disabled={!canBuy || isPending}
+            className="h-11 flex-1 rounded-full sm:h-10 sm:flex-none"
+            // До выбора варианта кнопка активна — она ведёт к размерам (см. handleAdd).
+            disabled={(!!selected && !canBuy) || isPending}
             onClick={handleAdd}
           >
             {buttonLabel}
