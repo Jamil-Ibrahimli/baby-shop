@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { ShoppingBag, LayoutGrid } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/brand/logo";
 import { getCartCount } from "@/lib/cart";
@@ -12,14 +12,17 @@ import { HidingHeader } from "@/components/layout/hiding-header";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { getActiveAnnouncements } from "@/lib/announcements";
+import { getCategoryTree } from "@/lib/catalog";
+import { CatalogMenu } from "@/components/layout/catalog-menu";
 import type { Locale } from "@/i18n/routing";
 
 // Шапка сайта: бренд, каталог, язык, аккаунт, «колокольчик» покупателя, корзина.
 export async function SiteHeader({ locale }: { locale: Locale }) {
   const t = await getTranslations("Header");
-  const [count, announcements] = await Promise.all([
+  const [count, announcements, categories] = await Promise.all([
     getCartCount(),
     getActiveAnnouncements(locale),
+    getCategoryTree(locale),
   ]);
   const session = await auth();
   // Роль нужна меню профиля: у админа там появляется вход в админку.
@@ -54,13 +57,16 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
             <Logo />
           </Link>
           <nav className="ml-2 hidden sm:block">
-            <Link
-              href="/catalog"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-muted"
-            >
-              <LayoutGrid className="size-4 text-primary" aria-hidden />
-              {t("catalog")}
-            </Link>
+            <CatalogMenu
+              tree={categories}
+              labels={{
+                catalog: t("catalog"),
+                allProducts: t("catalogMenu.allProducts"),
+                saleTitle: t("catalogMenu.saleTitle"),
+                saleText: t("catalogMenu.saleText"),
+                saleCta: t("catalogMenu.saleCta"),
+              }}
+            />
           </nav>
 
           <div className="ml-auto flex items-center gap-2">

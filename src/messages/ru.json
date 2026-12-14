@@ -199,7 +199,13 @@
     "tabHome": "Главная",
     "tabProfile": "Профиль",
     "mobileNav": "Основная навигация",
-    "announcements": "Объявления магазина"
+    "announcements": "Объявления магазина",
+    "catalogMenu": {
+      "allProducts": "Все товары",
+      "saleTitle": "Скидки",
+      "saleText": "Товары по сниженной цене",
+      "saleCta": "Смотреть"
+    }
   },
   "Admin": {
     "title": "Админка",

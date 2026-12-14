@@ -199,7 +199,13 @@
     "tabHome": "Əsas",
     "tabProfile": "Profil",
     "mobileNav": "Əsas naviqasiya",
-    "announcements": "Mağaza elanları"
+    "announcements": "Mağaza elanları",
+    "catalogMenu": {
+      "allProducts": "Bütün məhsullar",
+      "saleTitle": "Endirimlər",
+      "saleText": "Endirimli qiymətə məhsullar",
+      "saleCta": "Bax"
+    }
   },
   "Admin": {
     "title": "Admin panel",
