@@ -34,6 +34,9 @@ export function HidingHeader({
   className?: string;
 }) {
   const [hidden, setHidden] = useState(false);
+  // Страница уехала от самого верха — под шапкой идёт контент, и ей нужна тень,
+  // чтобы было видно, где она кончается. У самого верха хватает тонкой линии.
+  const [scrolled, setScrolled] = useState(false);
   // Последнюю позицию держим в ref, а не в состоянии: она меняется на каждый
   // кадр прокрутки, и перерисовывать шапку из-за неё незачем.
   const lastY = useRef(0);
@@ -47,6 +50,7 @@ export function HidingHeader({
       ticking = false;
       const y = window.scrollY;
       const delta = y - lastY.current;
+      setScrolled(y > 4);
 
       if (Math.abs(delta) < THRESHOLD_PX) return;
       lastY.current = y;
@@ -104,8 +108,9 @@ export function HidingHeader({
     <header
       ref={headerRef}
       className={cn(
-        "sticky top-0 z-40 transition-transform duration-300 motion-reduce:transition-none",
+        "sticky top-0 z-40 transition-[transform,box-shadow] duration-300 motion-reduce:transition-none",
         hidden ? "-translate-y-full" : "translate-y-0",
+        scrolled && "shadow-md",
         className,
       )}
     >

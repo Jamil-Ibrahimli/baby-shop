@@ -48,7 +48,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
           Так принято у магазинов, и место на экране тратится один раз.
           Нет включённых фраз — нет полосы. */}
       <AnnouncementBar items={announcements} label={t("announcements")} />
-      <HidingHeader className="bg-surface/80 backdrop-blur dark:bg-card/85">
+      <HidingHeader className="border-b border-border bg-card">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-4 sm:px-6">
           <Link href="/" aria-label={t("home")} className="shrink-0">
             <Logo />
