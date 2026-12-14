@@ -3,7 +3,6 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
-import { colorKey } from "@/lib/color";
 import { getCategoriesFlat } from "@/lib/admin/categories";
 import { getAdminProductById } from "@/lib/admin/products";
 import {
@@ -29,30 +28,17 @@ export default async function EditProductPage({
   ]);
   if (!product) notFound();
 
-  // Раскладываем фото: общие (без варианта) → галерея, с вариантом → по ключу цвета.
-  const variantColor = new Map<string, string>();
-  for (const v of product.variants) variantColor.set(v.id, colorKey(v.colorRu));
-  type ImgItem = {
-    key: string;
-    id: string;
-    url: string;
-    altRu: string;
-    altAz: string;
-  };
-  const generalImages: ImgItem[] = [];
-  const colorImages: Record<string, ImgItem[]> = {};
-  for (const im of product.images) {
-    const item = {
-      key: im.id,
-      id: im.id,
-      url: im.url,
-      altRu: im.altRu ?? "",
-      altAz: im.altAz ?? "",
-    };
-    const key = im.variantId ? variantColor.get(im.variantId) : undefined;
-    if (key) (colorImages[key] ??= []).push(item);
-    else generalImages.push(item);
-  }
+  // Все фото — одним списком в порядке sortOrder. Раньше часть фото была
+  // привязана к цвету (variantId); теперь привязки нет, и такие фото просто
+  // встают в общий список — при сохранении они станут общими, ничего не
+  // теряется (сохранение фото — полная замена списка).
+  const images = product.images.map((im) => ({
+    key: im.id,
+    id: im.id,
+    url: im.url,
+    altRu: im.altRu ?? "",
+    altAz: im.altAz ?? "",
+  }));
 
   // DB → начальное состояние формы (цены минорные → мажорные строкой).
   const initial: ProductFormInitial = {
@@ -68,7 +54,8 @@ export default async function EditProductPage({
     careAz: product.careAz ?? "",
     isOrganic: product.isOrganic,
     isHypoallergenic: product.isHypoallergenic,
-    cottonPercent: product.cottonPercent != null ? String(product.cottonPercent) : "",
+    cottonPercent:
+      product.cottonPercent != null ? String(product.cottonPercent) : "",
     certifications: product.certifications ?? "",
     isBundle: product.isBundle,
     isPublished: product.isPublished,
@@ -90,8 +77,7 @@ export default async function EditProductPage({
       stockLoaded: String(v.stock),
       isActive: v.isActive,
     })),
-    images: generalImages,
-    colorImages,
+    images,
   };
 
   return (
@@ -101,7 +87,9 @@ export default async function EditProductPage({
           {t("title")}
         </Link>
         <span>/</span>
-        <span className="truncate">{loc === "az" ? product.nameAz : product.nameRu}</span>
+        <span className="truncate">
+          {loc === "az" ? product.nameAz : product.nameRu}
+        </span>
       </div>
       <h1 className="mb-5 font-heading text-2xl font-bold sm:text-3xl">
         {t("editTitle")}

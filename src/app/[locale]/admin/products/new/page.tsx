@@ -29,7 +29,6 @@ const EMPTY_INITIAL: ProductFormInitial = {
   categoryId: "",
   variants: [],
   images: [],
-  colorImages: {},
 };
 
 export default async function NewProductPage({

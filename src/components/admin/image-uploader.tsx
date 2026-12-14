@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Upload, Trash2, ArrowUp, ArrowDown } from "lucide-react";
+import { Upload, Trash2, ArrowUp, ArrowDown, Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { compressImage } from "@/lib/image-compress";
 import { CONTROL_CLASS } from "./form-fields";
@@ -10,6 +10,9 @@ import { type ImageItem, newKey } from "./product-form-types";
 
 // Загрузчик фото товара: файлы уходят на /api/admin/upload, обратно — URL.
 // Управляет массивом изображений (порядок + alt ru/az). Контролируемый компонент.
+// Порядок = порядок на сайте: первое фото — обложка карточки в каталоге,
+// второе — показывается при наведении. Это подписано прямо на фото, чтобы
+// владелец не выбирал обложку вслепую.
 export function ImageUploader({
   images,
   onChange,
@@ -76,6 +79,11 @@ export function ImageUploader({
   function remove(key: string) {
     onChange(images.filter((im) => im.key !== key));
   }
+  function makeCover(index: number) {
+    const next = [...images];
+    const [picked] = next.splice(index, 1);
+    onChange([picked, ...next]);
+  }
   function move(index: number, dir: -1 | 1) {
     const next = [...images];
     const target = index + dir;
@@ -126,25 +134,62 @@ export function ImageUploader({
                   : "flex gap-3 rounded-xl border border-border bg-surface p-3"
               }
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={im.url}
-                alt=""
-                className="size-16 shrink-0 rounded-lg object-cover"
-              />
+              <div className="relative shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={im.url}
+                  alt=""
+                  className="size-20 rounded-lg object-cover"
+                />
+              </div>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <Input
-                  className={CONTROL_CLASS}
-                  value={im.altRu}
-                  placeholder={t("altRu")}
-                  onChange={(e) => update(im.key, { altRu: e.target.value })}
-                />
-                <Input
-                  className={CONTROL_CLASS}
-                  value={im.altAz}
-                  placeholder={t("altAz")}
-                  onChange={(e) => update(im.key, { altAz: e.target.value })}
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                  {i === 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+                      <Star className="size-3 fill-current" aria-hidden />
+                      {t("cover")}
+                    </span>
+                  )}
+                  {i === 1 && (
+                    <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary">
+                      {t("hoverPhoto")}
+                    </span>
+                  )}
+                  {i > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => makeCover(i)}
+                      className="text-xs font-medium text-primary hover:underline"
+                    >
+                      {t("makeCover")}
+                    </button>
+                  )}
+                </div>
+                {/* Подписи нужны поиску и незрячим, но владельцу почти не нужны —
+                    прячем под переключатель, чтобы не казались обязательными. */}
+                <details className="group text-sm">
+                  <summary className="cursor-pointer text-xs text-muted-foreground select-none hover:text-foreground">
+                    {t("altToggle")}
+                  </summary>
+                  <div className="mt-2 flex flex-col gap-2">
+                    <Input
+                      className={CONTROL_CLASS}
+                      value={im.altRu}
+                      placeholder={t("altRu")}
+                      onChange={(e) =>
+                        update(im.key, { altRu: e.target.value })
+                      }
+                    />
+                    <Input
+                      className={CONTROL_CLASS}
+                      value={im.altAz}
+                      placeholder={t("altAz")}
+                      onChange={(e) =>
+                        update(im.key, { altAz: e.target.value })
+                      }
+                    />
+                  </div>
+                </details>
               </div>
               <div className="flex shrink-0 flex-col items-center gap-1">
                 <button

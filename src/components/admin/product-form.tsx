@@ -4,20 +4,14 @@ import { useState, useTransition } from "react";
 import type { ComponentType } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Images, Layers, Leaf, Palette, Shirt, Trash2 } from "lucide-react";
+import { Images, Layers, Leaf, Shirt, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  AreaField,
-  CheckField,
-  SelectField,
-  TextField,
-} from "./form-fields";
+import { AreaField, CheckField, SelectField, TextField } from "./form-fields";
 import { saveProduct, deleteProduct } from "@/lib/admin/product-actions";
 import { findDuplicateComboIndexes } from "@/lib/variant-dupes";
 import { parseMajorToMinor } from "@/lib/discount";
 import { VariantEditor } from "./variant-editor";
 import { ImageUploader } from "./image-uploader";
-import { ColorImagesEditor } from "./color-images-editor";
 import type { VariantItem, ImageItem } from "./product-form-types";
 
 export type ProductFormInitial = {
@@ -41,11 +35,15 @@ export type ProductFormInitial = {
   bundleItemsAz: string;
   categoryId: string;
   variants: VariantItem[];
-  images: ImageItem[]; // общие фото (галерея, fallback)
-  colorImages: Record<string, ImageItem[]>; // фото по ключу цвета
+  images: ImageItem[]; // фото товара по порядку: первое — обложка, второе — при наведении
 };
 
-type CategoryOption = { id: string; nameRu: string; nameAz: string; depth: number };
+type CategoryOption = {
+  id: string;
+  nameRu: string;
+  nameAz: string;
+  depth: number;
+};
 
 export function ProductForm({
   locale,
@@ -130,27 +128,15 @@ export function ProductForm({
         })),
       ),
     );
-    // Общие фото (colorKey=null) + фото по цветам (colorKey=<ключ>) в один список.
-    const general = f.images.map((im, i) => ({
+    // Фото — одним списком; порядок в списке = порядок на сайте (первое — обложка).
+    const images = f.images.map((im, i) => ({
       id: im.id,
       url: im.url,
       altRu: im.altRu,
       altAz: im.altAz,
       sortOrder: i,
-      colorKey: null as string | null,
     }));
-    let order = general.length;
-    const colored = Object.entries(f.colorImages).flatMap(([key, imgs]) =>
-      imgs.map((im) => ({
-        id: im.id,
-        url: im.url,
-        altRu: im.altRu,
-        altAz: im.altAz,
-        sortOrder: order++,
-        colorKey: key,
-      })),
-    );
-    fd.set("images", JSON.stringify([...general, ...colored]));
+    fd.set("images", JSON.stringify(images));
 
     startTransition(async () => {
       const res = await saveProduct({}, fd);
@@ -178,8 +164,16 @@ export function ProductForm({
       {/* Основное */}
       <Section title={t("sectionBasic")} icon={Shirt}>
         <div className="grid gap-3 sm:grid-cols-2">
-          <TextField label={t("nameRu")} value={f.nameRu} onChange={(v) => set("nameRu", v)} />
-          <TextField label={t("nameAz")} value={f.nameAz} onChange={(v) => set("nameAz", v)} />
+          <TextField
+            label={t("nameRu")}
+            value={f.nameRu}
+            onChange={(v) => set("nameRu", v)}
+          />
+          <TextField
+            label={t("nameAz")}
+            value={f.nameAz}
+            onChange={(v) => set("nameAz", v)}
+          />
         </div>
         <TextField
           label={t("slug")}
@@ -201,17 +195,41 @@ export function ProductForm({
           ))}
         </SelectField>
         <div className="grid gap-3 sm:grid-cols-2">
-          <AreaField label={t("descriptionRu")} value={f.descriptionRu} onChange={(v) => set("descriptionRu", v)} />
-          <AreaField label={t("descriptionAz")} value={f.descriptionAz} onChange={(v) => set("descriptionAz", v)} />
+          <AreaField
+            label={t("descriptionRu")}
+            value={f.descriptionRu}
+            onChange={(v) => set("descriptionRu", v)}
+          />
+          <AreaField
+            label={t("descriptionAz")}
+            value={f.descriptionAz}
+            onChange={(v) => set("descriptionAz", v)}
+          />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <CheckField label={t("isPublished")} checked={f.isPublished} onChange={(v) => set("isPublished", v)} />
-          <CheckField label={t("isBundle")} checked={f.isBundle} onChange={(v) => set("isBundle", v)} />
+          <CheckField
+            label={t("isPublished")}
+            checked={f.isPublished}
+            onChange={(v) => set("isPublished", v)}
+          />
+          <CheckField
+            label={t("isBundle")}
+            checked={f.isBundle}
+            onChange={(v) => set("isBundle", v)}
+          />
         </div>
         {f.isBundle && (
           <div className="grid gap-3 sm:grid-cols-2">
-            <AreaField label={t("bundleItemsRu")} value={f.bundleItemsRu} onChange={(v) => set("bundleItemsRu", v)} />
-            <AreaField label={t("bundleItemsAz")} value={f.bundleItemsAz} onChange={(v) => set("bundleItemsAz", v)} />
+            <AreaField
+              label={t("bundleItemsRu")}
+              value={f.bundleItemsRu}
+              onChange={(v) => set("bundleItemsRu", v)}
+            />
+            <AreaField
+              label={t("bundleItemsAz")}
+              value={f.bundleItemsAz}
+              onChange={(v) => set("bundleItemsAz", v)}
+            />
           </div>
         )}
       </Section>
@@ -219,10 +237,26 @@ export function ProductForm({
       {/* Состав, уход, безопасность */}
       <Section title={t("sectionCare")} icon={Leaf}>
         <div className="grid gap-3 sm:grid-cols-2">
-          <AreaField label={t("compositionRu")} value={f.compositionRu} onChange={(v) => set("compositionRu", v)} />
-          <AreaField label={t("compositionAz")} value={f.compositionAz} onChange={(v) => set("compositionAz", v)} />
-          <AreaField label={t("careRu")} value={f.careRu} onChange={(v) => set("careRu", v)} />
-          <AreaField label={t("careAz")} value={f.careAz} onChange={(v) => set("careAz", v)} />
+          <AreaField
+            label={t("compositionRu")}
+            value={f.compositionRu}
+            onChange={(v) => set("compositionRu", v)}
+          />
+          <AreaField
+            label={t("compositionAz")}
+            value={f.compositionAz}
+            onChange={(v) => set("compositionAz", v)}
+          />
+          <AreaField
+            label={t("careRu")}
+            value={f.careRu}
+            onChange={(v) => set("careRu", v)}
+          />
+          <AreaField
+            label={t("careAz")}
+            value={f.careAz}
+            onChange={(v) => set("careAz", v)}
+          />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField
@@ -243,8 +277,16 @@ export function ProductForm({
           />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <CheckField label={t("isOrganic")} checked={f.isOrganic} onChange={(v) => set("isOrganic", v)} />
-          <CheckField label={t("isHypoallergenic")} checked={f.isHypoallergenic} onChange={(v) => set("isHypoallergenic", v)} />
+          <CheckField
+            label={t("isOrganic")}
+            checked={f.isOrganic}
+            onChange={(v) => set("isOrganic", v)}
+          />
+          <CheckField
+            label={t("isHypoallergenic")}
+            checked={f.isHypoallergenic}
+            onChange={(v) => set("isHypoallergenic", v)}
+          />
         </div>
       </Section>
 
@@ -261,23 +303,21 @@ export function ProductForm({
 
       {/* Общие фото (галерея + запасной вариант) */}
       <Section title={t("sectionImages")} icon={Images}>
+        <p className="-mt-1 mb-3 text-sm text-muted-foreground">
+          {t("photosHint")}
+        </p>
         <ImageUploader images={f.images} onChange={(v) => set("images", v)} />
-      </Section>
-
-      {/* Фото по цветам */}
-      <Section title={t("sectionColorImages")} icon={Palette}>
-        <ColorImagesEditor
-          variants={f.variants}
-          value={f.colorImages}
-          onChange={(v) => set("colorImages", v)}
-        />
       </Section>
 
       {/* Панель действий липкая: форма длинная, кнопка «Сохранить» всегда под рукой. */}
       <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-2xl border border-border bg-card/95 p-3 shadow-lg backdrop-blur">
         {error && <p className="text-sm text-destructive">{error}</p>}
         <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={submit} disabled={isPending} className="rounded-full">
+          <Button
+            onClick={submit}
+            disabled={isPending}
+            className="rounded-full"
+          >
             {isEditing ? t("save") : t("create")}
           </Button>
           {isEditing && (

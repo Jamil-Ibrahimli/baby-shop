@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAdminUser } from "@/lib/admin/guard";
 import { sanitizeSlug } from "@/lib/admin/slug";
-import { colorKey } from "@/lib/color";
 import { findDuplicateComboIndexes } from "@/lib/variant-dupes";
 import { SIZE_CODES, SIZE_TABLE, type SizeCode } from "@/lib/constants";
 
@@ -30,7 +29,6 @@ type ImageInput = {
   altRu?: string;
   altAz?: string;
   sortOrder?: number;
-  colorKey?: string | null; // null/пусто → общее фото; иначе привязка к цвету
 };
 
 function str(v: FormDataEntryValue | null): string {
@@ -142,9 +140,11 @@ export async function saveProduct(
     if (!v.sku?.trim()) return { error: "variant_sku" };
     if (seenSku.has(v.sku.trim())) return { error: "variant_sku_dup" };
     seenSku.add(v.sku.trim());
-    if (!v.colorRu?.trim() || !v.colorAz?.trim()) return { error: "variant_color" };
+    if (!v.colorRu?.trim() || !v.colorAz?.trim())
+      return { error: "variant_color" };
     const minor = toMinor(v.price);
-    if (!Number.isFinite(minor) || minor <= 0) return { error: "variant_price" };
+    if (!Number.isFinite(minor) || minor <= 0)
+      return { error: "variant_price" };
     // Старая цена (для зачёркивания) обязана быть выше текущей, иначе это
     // не скидка. Пустое поле — нормально, значит скидки нет.
     const compareAt = compareAtMinor(v);
@@ -225,19 +225,8 @@ export async function saveProduct(
         }
       }
 
-      // 3. Ключ цвета → представитель-вариант (для привязки фото к цвету).
-      const finalVariants = await tx.productVariant.findMany({
-        where: { productId: pid! },
-        select: { id: true, colorRu: true },
-      });
-      const colorToVariant = new Map<string, string>();
-      for (const v of finalVariants) {
-        const key = colorKey(v.colorRu);
-        if (!colorToVariant.has(key)) colorToVariant.set(key, v.id);
-      }
-
-      // 4. Фото — полная замена. Фото цвета привязываем к представителю-варианту;
-      //    если цвета уже нет среди вариантов — фото становится общим (variantId=null).
+      // 3. Фото — полная замена. К цвету фото больше не привязываются
+      //    (variantId всегда null): галерея одна на товар.
       await tx.productImage.deleteMany({ where: { productId: pid! } });
       const imageCreate = images.map((im, i) => ({
         productId: pid!,
@@ -245,7 +234,7 @@ export async function saveProduct(
         altRu: im.altRu?.trim() || null,
         altAz: im.altAz?.trim() || null,
         sortOrder: im.sortOrder ?? i,
-        variantId: im.colorKey ? colorToVariant.get(im.colorKey) ?? null : null,
+        variantId: null,
       }));
       if (imageCreate.length) {
         await tx.productImage.createMany({ data: imageCreate });
