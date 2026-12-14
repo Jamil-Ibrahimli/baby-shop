@@ -29,6 +29,14 @@ export default async function ShopLayout({
       <SiteHeader />
       {children}
       <SiteFooter locale={loc} />
+      {/* Место под нижнюю панель навигации телефона (fixed, MobileTabBar):
+          без него она накрывала бы низ подвала. На странице товара над ней
+          висит ещё панель «цена + В корзину» (data-buy-bar) — тогда места
+          нужно больше; :has() узнаёт это без передачи пропсов через layout. */}
+      <div
+        aria-hidden
+        className="h-[calc(4rem+env(safe-area-inset-bottom))] shrink-0 sm:hidden [body:has([data-buy-bar])_&]:h-[calc(8.25rem+env(safe-area-inset-bottom))]"
+      />
     </ToastProvider>
   );
 }

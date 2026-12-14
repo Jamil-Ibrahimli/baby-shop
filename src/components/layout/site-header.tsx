@@ -9,6 +9,7 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { HidingHeader } from "@/components/layout/hiding-header";
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 
 // Шапка сайта: бренд, каталог, язык, аккаунт, «колокольчик» покупателя, корзина.
 export async function SiteHeader() {
@@ -35,61 +36,79 @@ export async function SiteHeader() {
     // Сам тег <header> и поведение «прячется при прокрутке вниз» — внутри
     // HidingHeader: ему нужен клиент, а здесь серверные запросы к сессии,
     // корзине и уведомлениям. Содержимое уходит туда через children.
-    <HidingHeader className="bg-surface/80 backdrop-blur dark:bg-card/85">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <Link href="/" aria-label={t("home")} className="shrink-0">
-          <Logo />
-        </Link>
-        <nav className="ml-2 hidden sm:block">
-          <Link
-            href="/catalog"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-muted"
-          >
-            <LayoutGrid className="size-4 text-primary" aria-hidden />
-            {t("catalog")}
+    <>
+      <HidingHeader className="bg-surface/80 backdrop-blur dark:bg-card/85">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-4 sm:px-6">
+          <Link href="/" aria-label={t("home")} className="shrink-0">
+            <Logo />
           </Link>
-        </nav>
+          <nav className="ml-2 hidden sm:block">
+            <Link
+              href="/catalog"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-muted"
+            >
+              <LayoutGrid className="size-4 text-primary" aria-hidden />
+              {t("catalog")}
+            </Link>
+          </nav>
 
-        <div className="ml-auto flex items-center gap-2">
-          <LocaleSwitcher />
-          {/* key={unread}: когда сервер пересчитал счётчик (переход по страницам,
+          <div className="ml-auto flex items-center gap-2">
+            <LocaleSwitcher />
+            {/* key={unread}: когда сервер пересчитал счётчик (переход по страницам,
               revalidate после «прочитано»), компонент пересоздаётся с новым
               начальным значением. Синхронизировать состояние через эффект
               нельзя — правило React 19 set-state-in-effect. */}
-          {session?.user && (
-            <NotificationBell
-              key={unread}
-              initialCount={unread}
-              label={t("notifications")}
-            />
-          )}
-          {session?.user ? (
-            <AccountMenu
-              name={session.user.name ?? session.user.email ?? ""}
-              isAdmin={isAdmin}
-            />
-          ) : (
-            <Link
-              href="/login"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {t("signIn")}
-            </Link>
-          )}
-          <Link
-            href="/cart"
-            aria-label={t("cart")}
-            className="relative inline-flex size-9 items-center justify-center rounded-full transition-colors hover:bg-muted"
-          >
-            <ShoppingBag className="size-5" aria-hidden />
-            {count > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-                {count}
-              </span>
+            {session?.user && (
+              <NotificationBell
+                key={unread}
+                initialCount={unread}
+                label={t("notifications")}
+              />
             )}
-          </Link>
+            {/* Профиль и корзина на телефоне живут в нижней панели (MobileTabBar),
+              в шапке их прячем, чтобы не дублировать. */}
+            {session?.user ? (
+              <div className="hidden sm:block">
+                <AccountMenu
+                  name={session.user.name ?? session.user.email ?? ""}
+                  isAdmin={isAdmin}
+                />
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden text-sm sm:inline text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {t("signIn")}
+              </Link>
+            )}
+            <Link
+              href="/cart"
+              aria-label={t("cart")}
+              className="relative hidden size-9 items-center sm:inline-flex justify-center rounded-full transition-colors hover:bg-muted"
+            >
+              <ShoppingBag className="size-5" aria-hidden />
+              {count > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+                  {count}
+                </span>
+              )}
+            </Link>
+          </div>
         </div>
-      </div>
-    </HidingHeader>
+      </HidingHeader>
+      <MobileTabBar
+        cartCount={count}
+        signedIn={!!session?.user}
+        labels={{
+          nav: t("mobileNav"),
+          home: t("tabHome"),
+          catalog: t("catalog"),
+          cart: t("cart"),
+          profile: t("tabProfile"),
+          signIn: t("signIn"),
+        }}
+      />
+    </>
   );
 }

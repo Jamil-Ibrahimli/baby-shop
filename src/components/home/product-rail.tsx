@@ -60,7 +60,7 @@ export async function ProductRail({
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-4">
         {shown.map((p) => {
           const badges: CardBadge[] = [
             ...(p.isBundle

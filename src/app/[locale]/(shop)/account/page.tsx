@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { ChevronRight, Bell } from "lucide-react";
+import { ChevronRight, Bell, LayoutDashboard } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { routing, type Locale } from "@/i18n/routing";
@@ -96,6 +96,26 @@ export default async function AccountPage({
           aria-hidden
         />
       </Link>
+
+      {/* Вход в админку. В шапке он живёт в меню профиля, но на телефоне меню
+          убрано в нижнюю панель, а она ведёт сюда — без этой ссылки владелец с
+          телефона в панель бы не попал. Та же именованная вкладка, что в меню. */}
+      {session.user.role === "admin" && (
+        <Link
+          href="/admin"
+          target="balaca-admin"
+          className="mt-3 flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-light text-secondary-light-foreground">
+            <LayoutDashboard className="size-5" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1 font-medium">{t("openAdmin")}</span>
+          <ChevronRight
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden
+          />
+        </Link>
+      )}
 
       {/* История заказов */}
       <section className="mt-8">

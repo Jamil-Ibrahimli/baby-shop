@@ -25,13 +25,15 @@ export function ToastProvider({
   children: ReactNode;
   closeLabel: string; // строка локализована в layout — сюда приходит готовой
 }) {
+  // На телефоне тосты СВЕРХУ: низ экрана занят нижней навигацией, а на
+  // странице товара ещё и панелью «В корзину» — снизу тост их перекрывал.
   // Viewport рендерим прямо здесь, без Toast.Portal: лишний слой не нужен
   // (позиционирование и так fixed), зато область уведомлений видна в разметке
   // страницы — это проверяемо.
   return (
     <ToastPrimitive.Provider>
       {children}
-      <ToastPrimitive.Viewport className="fixed inset-x-4 bottom-4 z-50 flex flex-col-reverse gap-2 outline-none sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-96">
+      <ToastPrimitive.Viewport className="fixed inset-x-4 top-[calc(0.75rem+env(safe-area-inset-top))] z-50 flex flex-col gap-2 outline-none sm:inset-x-auto sm:top-auto sm:right-6 sm:bottom-6 sm:w-96 sm:flex-col-reverse">
         <ToastList closeLabel={closeLabel} />
       </ToastPrimitive.Viewport>
     </ToastPrimitive.Provider>
@@ -45,6 +47,8 @@ function ToastList({ closeLabel }: { closeLabel: string }) {
     <ToastPrimitive.Root
       key={toast.id}
       toast={toast}
+      // Сверху (телефон) тост смахивают вверх, справа (десктоп) — вправо.
+      swipeDirection={["up", "right"]}
       className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 shadow-lg"
     >
       <span

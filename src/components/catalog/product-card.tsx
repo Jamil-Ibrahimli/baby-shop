@@ -31,6 +31,12 @@ export type ProductCardProps = {
 
 // Карточка товара: крупное фото, бейджи, «в избранное», состав, рейтинг (5 звёзд), цена.
 // Вся карточка — ссылка на товар; сердечко — отдельная кнопка поверх.
+//
+// Мобильная раскладка (две колонки по ~170 px) — основная, десктоп её
+// расширяет через sm:. На телефоне: название в ДВЕ строки (в одну влезало одно
+// слово — «Набор…», «Кожаные…»), цена и старая цена не переносятся посреди
+// числа, бейджи мельче, а строка «Органический хлопок» спрятана — её уже
+// говорит бейдж «Органик» на фото.
 export function ProductCard({
   productId,
   href,
@@ -48,7 +54,7 @@ export function ProductCard({
   oldPriceLabel = null,
 }: ProductCardProps) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm transition-all duration-200 sm:rounded-3xl sm:hover:-translate-y-0.5 sm:hover:shadow-lg">
       <Link
         href={href}
         className="flex flex-1 flex-col outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
@@ -71,9 +77,9 @@ export function ProductCard({
 
           {/* Бейджи: скидка (задел) + комплект/органик */}
           {(discountPercent || badges.length > 0) && (
-            <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+            <div className="absolute left-2 top-2 flex flex-col items-start gap-1 sm:left-3 sm:top-3 sm:gap-1.5">
               {discountPercent ? (
-                <span className="inline-flex items-center rounded-full bg-red-500 px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+                <span className="inline-flex items-center rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-semibold sm:px-2.5 sm:py-1 sm:text-xs text-white shadow-sm">
                   −{discountPercent}%
                 </span>
               ) : null}
@@ -81,7 +87,7 @@ export function ProductCard({
                 <span
                   key={b.key}
                   className={cn(
-                    "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium shadow-sm backdrop-blur-sm",
+                    "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium shadow-sm sm:px-2.5 sm:py-1 sm:text-xs backdrop-blur-sm",
                     b.tone === "bundle"
                       ? "bg-secondary/90 text-secondary-foreground"
                       : "bg-[var(--primary-light)]/90 text-primary",
@@ -95,8 +101,8 @@ export function ProductCard({
         </div>
 
         {/* Текст */}
-        <div className="flex flex-1 flex-col gap-1.5 p-4">
-          <h3 className="line-clamp-1 font-heading text-[15px] font-bold text-foreground sm:text-base">
+        <div className="flex flex-1 flex-col gap-1 p-3 sm:gap-1.5 sm:p-4">
+          <h3 className="line-clamp-2 font-heading text-sm leading-snug font-bold text-foreground sm:text-base">
             {name}
           </h3>
 
@@ -105,7 +111,7 @@ export function ProductCard({
           )}
 
           {isOrganic && (
-            <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <p className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
               {organicLabel}
               <Leaf className="size-3.5 text-primary" aria-hidden />
             </p>
@@ -121,12 +127,12 @@ export function ProductCard({
           )}
 
           {/* Цена (+ место под старую цену при скидке) */}
-          <div className="mt-auto flex items-baseline gap-2 pt-2">
-            <span className="text-lg font-extrabold text-primary">
+          <div className="mt-auto flex flex-wrap items-baseline gap-x-1.5 pt-1.5 sm:gap-x-2 sm:pt-2">
+            <span className="whitespace-nowrap text-base font-extrabold text-primary sm:text-lg">
               {priceLabel}
             </span>
             {oldPriceLabel && (
-              <span className="text-sm text-muted-foreground line-through">
+              <span className="whitespace-nowrap text-xs text-muted-foreground line-through sm:text-sm">
                 {oldPriceLabel}
               </span>
             )}
@@ -135,7 +141,7 @@ export function ProductCard({
       </Link>
 
       {/* «В избранное» — поверх ссылки, отдельной кнопкой */}
-      <div className="absolute right-3 top-3">
+      <div className="absolute right-2 top-2 sm:right-3 sm:top-3">
         <WishlistHeart productId={productId} />
       </div>
     </article>

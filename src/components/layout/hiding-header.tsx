@@ -69,6 +69,18 @@ export function HidingHeader({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Состояние шапки — атрибутом на <html>: липкие панели ниже (например,
+  // «Фильтры · Сортировка» в каталоге) встают ровно под шапку, когда она видна,
+  // и поднимаются к краю, когда она уехала. Это запись во внешний DOM, а не
+  // синхронизация состояния React, поэтому эффект здесь уместен.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.headerHidden = String(hidden);
+    return () => {
+      delete root.dataset.headerHidden;
+    };
+  }, [hidden]);
+
   return (
     <header
       className={cn(

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Inter, Nunito } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
@@ -24,6 +24,10 @@ const nunito = Nunito({
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+// viewport-fit=cover: без него iPhone не отдаёт env(safe-area-inset-*), и нижняя
+// панель навигации телефона легла бы под полосу жестов.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export async function generateMetadata({
   params,
