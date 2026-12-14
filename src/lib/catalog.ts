@@ -1,4 +1,5 @@
 import "server-only";
+import { colorKey } from "@/lib/color";
 import { prisma } from "@/lib/prisma";
 import { SIZE_CODES, SIZE_TABLE, type SizeCode } from "@/lib/constants";
 import { discountPercent, hasDiscount } from "@/lib/discount";
@@ -140,6 +141,12 @@ export type ProductCardVM = {
   name: string;
   imageUrl: string | null;
   imageAlt: string;
+  /** Второе фото — показывается при наведении (компьютер). */
+  secondImageUrl: string | null;
+  /** Цвета товара в порядке появления, без повторов (кружки на карточке). */
+  colors: { key: string; name: string; hex: string | null }[];
+  /** Добавлен недавно — бейдж «Новинка», если нет скидки. */
+  isNew: boolean;
   isBundle: boolean;
   isOrganic: boolean;
   priceFromMinor: number;
@@ -151,6 +158,9 @@ export type ProductCardVM = {
   ratingAvg: number | null;
   ratingCount: number;
 };
+
+/** Сколько дней товар считается новинкой. */
+const NEW_PRODUCT_DAYS = 14;
 
 // Диапазон размеров по имеющимся вариантам (по порядку SIZE_CODES).
 function sizeRange(codes: string[], locale: Locale) {
@@ -211,14 +221,23 @@ export async function getCatalogProducts(
     },
     orderBy: { createdAt: "desc" },
     include: {
-      images: { orderBy: { sortOrder: "asc" }, take: 1 },
+      images: { orderBy: { sortOrder: "asc" }, take: 2 },
       variants: {
         where: { isActive: true },
-        select: { price: true, sizeCode: true, compareAtPrice: true },
+        select: {
+          price: true,
+          sizeCode: true,
+          compareAtPrice: true,
+          colorRu: true,
+          colorAz: true,
+          colorHex: true,
+        },
       },
       reviews: { select: { rating: true } },
     },
   });
+
+  const newSince = Date.now() - NEW_PRODUCT_DAYS * 24 * 60 * 60 * 1000;
 
   const cards = products.map((p) => {
     const prices = p.variants.map((v) => v.price);
@@ -244,6 +263,17 @@ export async function getCatalogProducts(
       locale,
     );
     const image = p.images[0];
+    // Цвета по тому же ключу, что у фото (colorKey): «Розовый» и «розовый » — один цвет.
+    const colors = new Map<string, ProductCardVM["colors"][number]>();
+    for (const v of p.variants) {
+      const key = colorKey(v.colorRu);
+      if (!key || colors.has(key)) continue;
+      colors.set(key, {
+        key,
+        name: locale === "az" ? v.colorAz : v.colorRu,
+        hex: v.colorHex,
+      });
+    }
     const ratingCount = p.reviews.length;
     const ratingAvg = ratingCount
       ? Math.round((p.reviews.reduce((s, r) => s + r.rating, 0) / ratingCount) * 10) / 10
@@ -256,6 +286,9 @@ export async function getCatalogProducts(
       imageAlt:
         (locale === "az" ? image?.altAz : image?.altRu) ??
         (locale === "az" ? p.nameAz : p.nameRu),
+      secondImageUrl: p.images[1]?.url ?? null,
+      colors: [...colors.values()],
+      isNew: p.createdAt.getTime() >= newSince,
       isBundle: p.isBundle,
       isOrganic: p.isOrganic,
       priceFromMinor: prices.length ? Math.min(...prices) : 0,

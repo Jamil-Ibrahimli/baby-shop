@@ -101,7 +101,10 @@
       "organicCotton": "Üzvi pambıq",
       "addToCart": "Səbətə",
       "wishlistAdd": "Seçilmişlərə",
-      "wishlistRemove": "Seçilmişlərdən çıxar"
+      "wishlistRemove": "Seçilmişlərdən çıxar",
+      "new": "NEW",
+      "colors": "Rənglər: {list}",
+      "rating": "Reytinq 5-dən {value}, rəy sayı: {count}"
     },
     "Empty": {
       "title": "Məhsul tapılmadı",

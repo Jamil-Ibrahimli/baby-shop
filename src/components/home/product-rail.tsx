@@ -4,8 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getCatalogProducts } from "@/lib/catalog";
 import { DEFAULT_SORT } from "@/lib/catalog-shared";
-import { formatPrice } from "@/lib/format";
-import { ProductCard, type CardBadge } from "@/components/catalog/product-card";
+import { ProductCard } from "@/components/catalog/product-card";
 import type { Locale } from "@/i18n/routing";
 
 // Полка товаров на главной: заголовок, ссылка «Все товары» и до 4 карточек.
@@ -20,10 +19,7 @@ export async function ProductRail({
   variant: "new" | "sale";
   limit?: number;
 }) {
-  const [tHome, tCatalog] = await Promise.all([
-    getTranslations("Home"),
-    getTranslations("Catalog"),
-  ]);
+  const tHome = await getTranslations("Home");
 
   const products = await getCatalogProducts(
     {
@@ -61,45 +57,9 @@ export async function ProductRail({
       </div>
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-4">
-        {shown.map((p) => {
-          const badges: CardBadge[] = [
-            ...(p.isBundle
-              ? [{ key: "bundle", label: tCatalog("Card.bundle"), tone: "bundle" as const }]
-              : []),
-            ...(p.isOrganic
-              ? [{ key: "organic", label: tCatalog("Card.organic"), tone: "organic" as const }]
-              : []),
-          ];
-          return (
-            <ProductCard
-              key={p.id}
-              productId={p.id}
-              href={`/product/${p.slug}`}
-              name={p.name}
-              imageUrl={p.imageUrl}
-              imageAlt={p.imageAlt}
-              priceLabel={tCatalog("priceFrom", {
-                price: formatPrice(p.priceFromMinor, locale),
-              })}
-              sizeLabel={
-                p.sizeToLabel
-                  ? `${p.sizeFromLabel} – ${p.sizeToLabel}`
-                  : p.sizeFromLabel
-              }
-              badges={badges}
-              discountPercent={p.discountPercent}
-              oldPriceLabel={
-                p.compareAtFromMinor !== null
-                  ? formatPrice(p.compareAtFromMinor, locale)
-                  : null
-              }
-              isOrganic={p.isOrganic}
-              ratingAvg={p.ratingAvg}
-              ratingCount={p.ratingCount}
-              organicLabel={tCatalog("Card.organicCotton")}
-            />
-          );
-        })}
+        {shown.map((p) => (
+          <ProductCard key={p.id} product={p} locale={locale} />
+        ))}
       </div>
     </section>
   );

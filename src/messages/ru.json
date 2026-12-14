@@ -101,7 +101,10 @@
       "organicCotton": "Органический хлопок",
       "addToCart": "В корзину",
       "wishlistAdd": "В избранное",
-      "wishlistRemove": "Убрать из избранного"
+      "wishlistRemove": "Убрать из избранного",
+      "new": "NEW",
+      "colors": "Цвета: {list}",
+      "rating": "Рейтинг {value} из 5, отзывов: {count}"
     },
     "Empty": {
       "title": "Товары не найдены",
