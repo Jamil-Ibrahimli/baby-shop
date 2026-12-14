@@ -4,6 +4,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ToastProvider } from "@/components/ui/toast";
+import { SaleTagSwing } from "@/components/catalog/sale-tag-swing";
 
 // Оболочка витрины (всё, кроме админки): общая шапка и подвал сайта.
 // Админка живёт в своей оболочке с сайдбаром (app/[locale]/admin/layout.tsx),
@@ -26,6 +27,8 @@ export default async function ShopLayout({
   // и со страницы товара, и из любого будущего места.
   return (
     <ToastProvider closeLabel={t("close")}>
+      {/* Раскачивание бирок скидок от прокрутки — один обработчик на витрину. */}
+      <SaleTagSwing />
       <SiteHeader locale={loc} />
       {children}
       <SiteFooter locale={loc} />
