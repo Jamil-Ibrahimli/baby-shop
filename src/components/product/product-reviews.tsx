@@ -51,7 +51,11 @@ export async function ProductReviews({
   const dateFmt = dateFormat(locale, { dateStyle: "long" });
 
   return (
-    <section aria-labelledby="reviews-heading" className="flex flex-col gap-5">
+    <section
+      id="reviews"
+      aria-labelledby="reviews-heading"
+      className="flex scroll-mt-[calc(var(--header-h,3.5rem)+1rem)] flex-col gap-5"
+    >
       <div className="flex flex-wrap items-center gap-3">
         <h2 id="reviews-heading" className="text-xl font-semibold">
           {t("title")}
@@ -97,6 +101,8 @@ export async function ProductReviews({
 
       {/* Список отзывов / пустое состояние */}
       {ratingCount === 0 ? (
+        // Пустое состояние — крупным блоком (пробовали одну строку, владелец
+        // предпочёл блок).
         <div className="flex flex-col items-center rounded-2xl border border-dashed border-border px-6 py-10 text-center">
           <MessageSquareText
             className="size-8 text-muted-foreground"

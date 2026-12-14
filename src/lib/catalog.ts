@@ -160,7 +160,7 @@ export type ProductCardVM = {
 };
 
 /** Сколько дней товар считается новинкой. */
-const NEW_PRODUCT_DAYS = 14;
+export const NEW_PRODUCT_DAYS = 14;
 
 // Диапазон размеров по имеющимся вариантам (по порядку SIZE_CODES).
 function sizeRange(codes: string[], locale: Locale) {
@@ -318,4 +318,29 @@ export async function getCatalogProducts(
   }
 
   return visible;
+}
+
+/**
+ * «Вам может понравиться» на странице товара: товары той же категории, без
+ * текущего. Не набралось — добираем из родительского раздела (в «Обуви» может
+ * быть один товар, а в «Унисекс» их много). Тупика на странице не остаётся.
+ */
+export async function getRelatedProducts(
+  productId: string,
+  categorySlugs: string[],
+  locale: Locale,
+  limit = 4,
+): Promise<ProductCardVM[]> {
+  const picked = new Map<string, ProductCardVM>();
+  for (const slug of categorySlugs) {
+    if (picked.size >= limit) break;
+    const items = await getCatalogProducts(
+      { category: slug, sizes: [], safety: [], onSale: false, sort: DEFAULT_SORT },
+      locale,
+    );
+    for (const item of items) {
+      if (item.id !== productId && !picked.has(item.id)) picked.set(item.id, item);
+    }
+  }
+  return [...picked.values()].slice(0, limit);
 }

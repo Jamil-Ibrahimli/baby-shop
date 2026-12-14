@@ -213,7 +213,7 @@ export async function ProductCard({
  * маска с прозрачным кругом. Тень даём фильтром на обёртке: обычная box-shadow
  * обрезалась бы вместе с формой.
  */
-function SaleTag({ percent }: { percent: number }) {
+export function SaleTag({ percent }: { percent: number }) {
   return (
     // data-sale-tag + --tag-swing: бирка качается от прокрутки вокруг своей
     // дырочки (origin — центр дырочки), угол считает SaleTagSwing.
@@ -253,7 +253,7 @@ const ROSETTE_CLIP = `polygon(${Array.from(
  * выглядело как ценник дискаунтера рядом с мягким стилем сайта.
  * Тень — фильтром на обёртке (clip-path обрезал бы box-shadow).
  */
-function NewRosette({ label }: { label: string }) {
+export function NewRosette({ label }: { label: string }) {
   return (
     <span className="drop-shadow-[0_1px_2px_rgb(0_0_0/0.2)]">
       <span

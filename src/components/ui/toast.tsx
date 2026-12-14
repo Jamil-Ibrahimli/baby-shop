@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 // Провайдер монтируется один раз в оболочке витрины, вызов — через useToast().
 
 export type ToastData = {
+  /** Необязательная строка под заголовком (например, «● Розовый · 6–9 мес»). */
+  detail?: ReactNode;
   /** Необязательное действие в теле уведомления (например, ссылка «В корзину»). */
   action?: ReactNode;
 };
@@ -67,6 +69,7 @@ function ToastList({ closeLabel }: { closeLabel: string }) {
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <ToastPrimitive.Title className="text-sm font-medium" />
+        {toast.data?.detail}
         <ToastPrimitive.Description className="text-sm text-muted-foreground" />
         {toast.data?.action}
       </div>

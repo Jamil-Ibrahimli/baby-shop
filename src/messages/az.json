@@ -46,7 +46,8 @@
     "heading": "Körpələr üçün geyim",
     "lead": "İlk günlərdən zərif qayğı. 0–3 yaş körpələr üçün.",
     "Breadcrumbs": {
-      "home": "Ana səhifə"
+      "home": "Ana səhifə",
+      "label": "Naviqasiya"
     },
     "Sort": {
       "label": "Çeşidləmə",
@@ -190,7 +191,27 @@
       "shopReply": "{shop} mağazasının cavabı"
     },
     "photoPrev": "Əvvəlki şəkil",
-    "photoNext": "Növbəti şəkil"
+    "photoNext": "Növbəti şəkil",
+    "Perks": {
+      "delivery": {
+        "title": "Bakı üzrə çatdırılma — 1 gün",
+        "text": "Bütün Azərbaycana da göndəririk"
+      },
+      "payment": {
+        "title": "Ödəniş çatdırılma zamanı",
+        "text": "Sifariş əlinizdə olanda ödəyirsiniz"
+      },
+      "call": {
+        "title": "Sifarişi zənglə təsdiqləyəcəyik",
+        "text": "Ölçünü və rahat çatdırılma vaxtını dəqiqləşdirəcəyik"
+      }
+    },
+    "chooseSizeOnly": "Ölçü seçin",
+    "chooseColorOnly": "Rəng seçin",
+    "related": "Bunlar da xoşunuza gələ bilər",
+    "ratingLink": "{avg} · {count} rəy",
+    "selection": "Seçiminiz: {color} · {size}",
+    "pickedColor": "Seçilib: {color}"
   },
   "Header": {
     "catalog": "Kataloq",
@@ -290,10 +311,7 @@
       "sectionBasic": "Əsas",
       "sectionCare": "Tərkib, qulluq, təhlükəsizlik",
       "sectionVariants": "Variantlar (ölçü, rəng, qiymət, qalıq)",
-      "sectionImages": "Ümumi şəkillər (qalereya)",
-      "sectionColorImages": "Rənglərə görə şəkillər",
-      "colorImagesHint": "Şəkillər rəngə bağlanır və o rəng seçiləndə göstərilir. Rəngin şəkli yoxdursa — ümumi şəkillər göstərilir. Hər rəng üçün şəkli bir dəfə yükləmək kifayətdir (bütün ölçülərə).",
-      "noColorsYet": "Əvvəlcə rəngli variantlar əlavə edin — hər rəng üçün şəkil yükləmə blokları görünəcək.",
+      "sectionImages": "Şəkillər",
       "nameRu": "Ad (rus.)",
       "nameAz": "Ad (azərb.)",
       "slug": "Slaq (URL)",
@@ -392,7 +410,12 @@
       "addColorNoSizes": "Ən azı bir ölçü seçin",
       "addColorSkuRepeat": "{size} ölçüsündə eyni artikul var",
       "addColorCreate": "{count} variant yarat",
-      "addColorCreateEmpty": "Yarat"
+      "addColorCreateEmpty": "Yarat",
+      "photosHint": "Məhsulun bütün şəkilləri bir lentdədir — saytda da bu ardıcıllıqla görünür. Birincisi kataloqda üz qabığıdır, ikincisi siçanı üzərinə gətirəndə görünür. Rəng şəkillərdən asılı deyil: alıcı rəngi dairə ilə seçir.",
+      "cover": "Üz qabığı",
+      "hoverPhoto": "Üzərinə gətirəndə",
+      "makeCover": "Üz qabığı et",
+      "altToggle": "Şəkil üçün yazı (məcburi deyil)"
     },
     "Categories": {
       "title": "Kateqoriyalar",

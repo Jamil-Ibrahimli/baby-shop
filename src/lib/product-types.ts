@@ -9,7 +9,6 @@ export type ProductVariantVM = {
   heightMinCm: number | null;
   heightMaxCm: number | null;
   color: string;
-  colorKey: string; // ключ цвета (по colorRu) для сопоставления с фото
   colorHex: string | null;
   priceMinor: number;
   compareAtMinor: number | null; // старая цена, если у варианта есть скидка
@@ -18,8 +17,8 @@ export type ProductVariantVM = {
   available: boolean; // isActive && stock > 0
 };
 
-// colorKey: если фото привязано к цвету — его ключ; null → общее фото галереи.
-export type ProductImageVM = { url: string; alt: string; colorKey: string | null };
+// Фото к цвету не привязываются (решение 2026-12-14): галерея одна на товар.
+export type ProductImageVM = { url: string; alt: string };
 
 export type ReviewVM = {
   id: string;
@@ -48,13 +47,11 @@ export type ProductDetailVM = {
   cottonPercent: number | null;
   certifications: string[];
   categoryName: string | null;
+  /** Путь для хлебных крошек: родительский раздел (если есть) → категория. */
+  categoryPath: { name: string; slug: string }[];
+  /** Добавлен за последние NEW_PRODUCT_DAYS дней — бейдж «NEW», как в каталоге. */
+  isNew: boolean;
   images: ProductImageVM[];
-  /**
-   * Первое фото каждого цвета: ключ цвета → URL. Нужно селектору, чтобы
-   * показывать товар в этом цвете миниатюрой, а не только оттенком-кружком.
-   * Цвета без своих фото в карту не попадают — там останется кружок.
-   */
-  colorThumbs: Record<string, string>;
   variants: ProductVariantVM[];
   priceFromMinor: number;
   reviews: ReviewVM[];

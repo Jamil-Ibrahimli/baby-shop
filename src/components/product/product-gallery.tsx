@@ -1,57 +1,78 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ProductImageVM } from "@/lib/product-types";
-import { useColorSelection } from "./color-selection";
+import { ColorDot, useSelectedColor } from "./selected-color";
 
 /**
- * Галерея товара: в ленте ВСЕ фото — и общие, и привязанные к цветам.
- * Раньше выбор цвета оставлял только его снимки, и общая галерея исчезала.
- * Теперь выбор цвета ничего не скрывает: он просто перебрасывает большое фото
- * на первый снимок этого цвета, а лента остаётся полной.
- * Размер на фото не влияет — сопоставление идёт по цвету.
+ * Галерея товара — одна на товар, все фото подряд. К цвету фото НЕ
+ * привязываются (решение владельца 2026-12-14): связка «фото ↔ цвет» путала —
+ * покупатель листал до фото другого цвета и думал, что выбрал его. Цвет
+ * выбирается только кружками в блоке выбора, галерея с ним не связана.
  */
-export function ProductGallery({ images }: { images: ProductImageVM[] }) {
-  const { colorKey } = useColorSelection();
-
+export function ProductGallery({
+  images,
+  badges,
+}: {
+  images: ProductImageVM[];
+  /** Бейджи «−N%» / «NEW» поверх большого фото — те же, что на карточке. */
+  badges?: ReactNode;
+}) {
   if (images.length === 0) {
     return (
-      <div className="flex aspect-10/11 w-full items-center justify-center rounded-2xl bg-muted">
+      <div className="relative flex aspect-10/11 w-full items-center justify-center rounded-2xl bg-muted">
         <ImageIcon className="size-10 text-muted-foreground" aria-hidden />
+        {badges && (
+          <div className="pointer-events-none absolute z-10 flex flex-col items-start gap-1.5 top-3 left-3">
+            {badges}
+          </div>
+        )}
       </div>
     );
   }
 
-  // Первое фото выбранного цвета; нет такого — остаёмся на первом в ленте.
-  const colorStart = colorKey
-    ? images.findIndex((img) => img.colorKey === colorKey)
-    : -1;
-  const startIndex = colorStart >= 0 ? colorStart : 0;
+  return <GalleryView images={images} badges={badges} />;
+}
 
-  // Смена цвета меняет key → GalleryView ремоунтится и открывает нужное фото.
-  // Так обходимся без синхронизации состояния через useEffect (правило React 19).
+/**
+ * Плашка «Выбран: ● Розовый» поверх фото. Фото к цвету не привязаны, и на
+ * экране может быть белое платье, когда выбран розовый, — плашка стоит прямо
+ * там, куда смотрит покупатель.
+ */
+function SelectedColorChip() {
+  const t = useTranslations("Product");
+  const { color } = useSelectedColor();
+  if (!color) return null;
   return (
-    <GalleryView
-      key={`${colorKey ?? "all"}:${startIndex}`}
-      images={images}
-      startIndex={startIndex}
-    />
+    <span className="pointer-events-none absolute bottom-8 left-3 z-10 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-card/95 px-3 py-1.5 text-xs font-medium text-foreground shadow-md backdrop-blur sm:bottom-4 sm:left-4 sm:text-sm">
+      <ColorDot hex={color.hex} className="size-3.5 sm:size-4" />
+      <span className="truncate">
+        {t("pickedColor", { color: color.name })}
+      </span>
+    </span>
   );
 }
 
+/** Увеличение под лупой: 2.2× от точки под курсором. */
+const ZOOM_CLASS =
+  "object-cover object-center origin-[var(--zx,50%)_var(--zy,50%)] transition-[transform,opacity] duration-200 ease-out group-hover/zoom:scale-[2.2] motion-reduce:transition-none";
+
 function GalleryView({
   images,
-  startIndex,
+  badges,
 }: {
   images: ProductImageVM[];
-  startIndex: number;
+  badges?: ReactNode;
 }) {
   const t = useTranslations("Product");
-  const [active, setActive] = useState(startIndex);
+  const [active, setActive] = useState(0);
+  // Крупная версия фото для лупы — после первого наведения.
+  const [wantHiRes, setWantHiRes] = useState(false);
   const stripRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const main = images[Math.min(active, images.length - 1)];
@@ -82,14 +103,6 @@ function GalleryView({
       behavior: "smooth",
     });
   }, [active]);
-
-  // Карусель телефона открывается на стартовом фото (например, первом снимке
-  // выбранного цвета). Мгновенно, без анимации: это начальное положение, а не
-  // перелистывание. Пишем в DOM, состояние не трогаем.
-  useEffect(() => {
-    const track = trackRef.current;
-    if (track) track.scrollLeft = startIndex * track.clientWidth;
-  }, [startIndex]);
 
   // Свайп листает нативно (scroll-snap); номер текущего фото узнаём по
   // положению прокрутки — для точек и для большой картинки десктопа.
@@ -122,11 +135,17 @@ function GalleryView({
               // дают 100vw, значит один и тот же файл — второй раз не качается.
               sizes="(min-width: 1024px) 40vw, 100vw"
               className="object-cover object-center"
-              priority={i === startIndex}
+              priority={i === 0}
             />
           </div>
         ))}
       </div>
+      {badges && (
+        <div className="pointer-events-none absolute z-10 flex flex-col items-start gap-1.5 top-3 left-4">
+          {badges}
+        </div>
+      )}
+      <SelectedColorChip />
       {images.length > 1 &&
         (images.length <= 8 ? (
           <div
@@ -164,20 +183,62 @@ function GalleryView({
     <>
       {mobile}
       <div className="relative hidden flex-col gap-3 self-start sm:block">
+        {/* Бейджи — вне overflow-hidden фото: бирка качается и может выглянуть
+            за рамку. Отступ слева = ширина столбика миниатюр (ml-22) + поле. */}
+        {badges && (
+          <div className="pointer-events-none absolute z-10 flex flex-col items-start gap-1.5 top-4 left-[calc(5.5rem+1rem)]">
+            {badges}
+          </div>
+        )}
         {/* Рамка 10:11 — чуть выше квадрата. Размер задан пропорцией, поэтому фото
           на него не влияет: любой снимок садится в одну и ту же рамку.
           object-cover + object-center: заполняет до скруглённых углов, а обрезка
           делится поровну между верхом и низом.
           На десктопе отступ слева — место под столбик миниатюр. */}
         <div className="relative aspect-10/11 w-full overflow-hidden rounded-2xl border border-border bg-card sm:ml-22 sm:w-auto">
-          <Image
-            src={main.url}
-            alt={main.alt}
-            fill
-            sizes="(min-width: 1024px) 40vw, 100vw"
-            className="object-cover object-center"
-            priority
-          />
+          {/* Лупа: наведение мышью увеличивает фото, и увеличенная точка
+              следует за курсором (transform-origin = позиция курсора, пишем
+              прямо в CSS-переменные — без состояния и перерисовок). hover в
+              Tailwind 4 срабатывает только на устройствах с мышью, поэтому на
+              планшете с пальцем лупы нет. Стрелки лежат ПОВЕРХ этого слоя:
+              наведение на них лупу выключает. */}
+          <div
+            className="group/zoom absolute inset-0 cursor-zoom-in"
+            onMouseEnter={() => setWantHiRes(true)}
+            onMouseMove={(e) => {
+              const box = e.currentTarget.getBoundingClientRect();
+              const x = ((e.clientX - box.left) / box.width) * 100;
+              const y = ((e.clientY - box.top) / box.height) * 100;
+              e.currentTarget.style.setProperty("--zx", `${x}%`);
+              e.currentTarget.style.setProperty("--zy", `${y}%`);
+            }}
+          >
+            <Image
+              src={main.url}
+              alt={main.alt}
+              fill
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className={ZOOM_CLASS}
+              priority
+            />
+            {/* Чёткая копия для лупы: обычное фото рассчитано на ширину
+                колонки и при увеличении мылится. Грузим крупную версию только
+                после первого наведения — кто не наводил, лишнего не качает. */}
+            {wantHiRes && (
+              <Image
+                src={main.url}
+                alt=""
+                aria-hidden
+                fill
+                sizes="1600px"
+                className={cn(
+                  ZOOM_CLASS,
+                  "opacity-0 group-hover/zoom:opacity-100",
+                )}
+              />
+            )}
+          </div>
+          <SelectedColorChip />
 
           {/* Стрелки прямо на фото. Полупрозрачная подложка, чтобы читались
             и на светлом, и на тёмном снимке. */}

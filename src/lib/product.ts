@@ -2,8 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { SIZE_CODES, type SizeCode } from "@/lib/constants";
-import { colorKey } from "@/lib/color";
 import { discountPercent, hasDiscount } from "@/lib/discount";
+import { NEW_PRODUCT_DAYS } from "@/lib/catalog";
 import type {
   ProductVariantVM,
   ProductDetailVM,
@@ -45,7 +45,7 @@ export const getProductBySlug = cache(async function getProductBySlug(
   const p = await prisma.product.findUnique({
     where: { slug },
     include: {
-      category: true,
+      category: { include: { parent: true } },
       images: { orderBy: { sortOrder: "asc" } },
       variants: true,
       reviews: {
@@ -59,10 +59,6 @@ export const getProductBySlug = cache(async function getProductBySlug(
 
   const az = locale === "az";
 
-  // Карта вариант → ключ цвета (по colorRu). Нужна, чтобы сопоставить фото с цветом.
-  const variantColorKey = new Map<string, string>();
-  for (const v of p.variants) variantColorKey.set(v.id, colorKey(v.colorRu));
-
   // Варианты в порядке размеров (по SIZE_CODES), затем по цвету.
   const variants: ProductVariantVM[] = p.variants
     .map((v) => ({
@@ -72,7 +68,6 @@ export const getProductBySlug = cache(async function getProductBySlug(
       heightMinCm: v.heightMinCm,
       heightMaxCm: v.heightMaxCm,
       color: az ? v.colorAz : v.colorRu,
-      colorKey: colorKey(v.colorRu),
       colorHex: v.colorHex,
       priceMinor: v.price,
       compareAtMinor: hasDiscount(v.price, v.compareAtPrice)
@@ -87,14 +82,6 @@ export const getProductBySlug = cache(async function getProductBySlug(
         SIZE_CODES.indexOf(a.sizeCode) - SIZE_CODES.indexOf(b.sizeCode);
       return bySize !== 0 ? bySize : a.color.localeCompare(b.color);
     });
-
-  // Первое фото каждого цвета — для миниатюр в выборе цвета.
-  // Порядок фото уже задан админом (sortOrder), поэтому берём первое встреченное.
-  const colorThumbs: Record<string, string> = {};
-  for (const img of p.images) {
-    const key = img.variantId ? variantColorKey.get(img.variantId) : undefined;
-    if (key && !colorThumbs[key]) colorThumbs[key] = img.url;
-  }
 
   const prices = variants.map((v) => v.priceMinor);
   const ratings = p.reviews.map((r) => r.rating);
@@ -121,13 +108,18 @@ export const getProductBySlug = cache(async function getProductBySlug(
         ? p.category.nameAz
         : p.category.nameRu
       : null,
+    categoryPath: p.category
+      ? [...(p.category.parent ? [p.category.parent] : []), p.category].map(
+          (c) => ({ name: az ? c.nameAz : c.nameRu, slug: c.slug }),
+        )
+      : [],
+    isNew:
+      p.createdAt.getTime() >=
+      Date.now() - NEW_PRODUCT_DAYS * 24 * 60 * 60 * 1000,
     images: p.images.map((img) => ({
       url: img.url,
       alt: (az ? img.altAz : img.altRu) || (az ? p.nameAz : p.nameRu),
-      // Фото цвета: ключ берём у связанного варианта; иначе общее фото (null).
-      colorKey: img.variantId ? variantColorKey.get(img.variantId) ?? null : null,
     })),
-    colorThumbs,
     variants,
     priceFromMinor: prices.length ? Math.min(...prices) : 0,
     reviews: p.reviews.map((r) => ({
