@@ -66,10 +66,10 @@ export function BannerSlider({ banners }: { banners: BannerVM[] }) {
       <div
         ref={trackRef}
         onScroll={handleScroll}
-        className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth rounded-3xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {banners.map((b, i) => (
-          <BannerSlide key={b.id} banner={b} priority={i === 0} />
+          <BannerSlide key={b.id} banner={b} index={i} priority={i === 0} />
         ))}
       </div>
 
@@ -80,7 +80,7 @@ export function BannerSlider({ banners }: { banners: BannerVM[] }) {
             type="button"
             onClick={() => scrollTo(index - 1)}
             aria-label={t("bannerPrev")}
-            className="absolute top-1/2 left-3 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground shadow-md transition-colors hover:bg-card sm:flex"
+            className="absolute top-[calc(50%-1.25rem)] left-4 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground shadow-md transition-colors hover:bg-card sm:flex"
           >
             <ChevronLeft className="size-5" aria-hidden />
           </button>
@@ -88,12 +88,14 @@ export function BannerSlider({ banners }: { banners: BannerVM[] }) {
             type="button"
             onClick={() => scrollTo(index + 1)}
             aria-label={t("bannerNext")}
-            className="absolute top-1/2 right-3 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground shadow-md transition-colors hover:bg-card sm:flex"
+            className="absolute top-[calc(50%-1.25rem)] right-4 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground shadow-md transition-colors hover:bg-card sm:flex"
           >
             <ChevronRight className="size-5" aria-hidden />
           </button>
 
-          <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2">
+          {/* Точки — ПОД баннером, а не на фото: на картинке белые точки
+              терялись, а под ним они в цветах бренда и всегда видны. */}
+          <div className="mt-3 flex items-center justify-center gap-2">
             {banners.map((b, i) => (
               <button
                 key={b.id}
@@ -104,8 +106,8 @@ export function BannerSlider({ banners }: { banners: BannerVM[] }) {
                 className={cn(
                   "h-2 rounded-full transition-all",
                   i === index
-                    ? "w-6 bg-card"
-                    : "w-2 bg-card/60 hover:bg-card/80",
+                    ? "w-6 bg-primary"
+                    : "w-2 bg-border hover:bg-muted-foreground/40",
                 )}
               />
             ))}
@@ -118,64 +120,88 @@ export function BannerSlider({ banners }: { banners: BannerVM[] }) {
 
 function BannerSlide({
   banner,
+  index,
   priority,
 }: {
   banner: BannerVM;
+  index: number;
   priority: boolean;
 }) {
   const hasText = !!(banner.title || banner.subtitle || banner.cta);
 
-  const content = (
-    // Высота баннера ужималась дважды по 20%: 4/3 → 5/3 → 25/12 на телефоне и
-    // 16/7 → 20/7 → 25/7 на десктопе. Считается по высоте, а не «на глаз»:
-    // 0.75 → 0.6 → 0.48 и 0.4375 → 0.35 → 0.28 доли ширины.
-    <div className="relative aspect-[25/12] w-full overflow-hidden bg-muted sm:aspect-[25/7]">
-      <Image
-        src={banner.imageUrl}
-        alt={banner.title ?? ""}
-        fill
-        sizes="(min-width: 1280px) 1152px, 100vw"
-        className="object-cover"
-        priority={priority}
-      />
+  const image = (
+    <Image
+      src={banner.imageUrl}
+      alt={banner.title ?? ""}
+      fill
+      sizes={
+        hasText
+          ? "(min-width: 640px) 60vw, 100vw"
+          : "100vw"
+      }
+      className="object-cover"
+      priority={priority}
+    />
+  );
 
-      {hasText && (
-        <>
-          {/* Затемнение только под текстом — фото остаётся читаемым. */}
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/20 to-transparent"
-            aria-hidden
-          />
-          {/* Положение надписей выбирает админ под конкретную картинку. */}
-          <div
-            className={cn(
-              "absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 pb-10 sm:max-w-lg sm:p-8 sm:pb-12",
-              banner.textPosition === "right" &&
-                "items-end text-right sm:ml-auto",
-              banner.textPosition === "center" &&
-                "items-center text-center sm:mx-auto",
-              banner.textPosition === "left" && "items-start text-left",
-            )}
-          >
-            {banner.title && (
-              <h2 className="font-heading text-xl font-extrabold text-white text-balance drop-shadow-sm sm:text-3xl">
-                {banner.title}
-              </h2>
-            )}
-            {banner.subtitle && (
-              <p className="text-sm text-white/90 text-pretty sm:text-base">
-                {banner.subtitle}
-              </p>
-            )}
-            {banner.cta && banner.href && (
-              <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-card px-4 py-2 text-sm font-semibold text-foreground shadow-sm">
-                {banner.cta}
-                <ChevronRight className="size-4" aria-hidden />
-              </span>
-            )}
-          </div>
-        </>
+  // Без текста — баннер-картинка как есть (владелец мог нарисовать надписи
+  // прямо на ней). Высота прежняя.
+  const content = !hasText ? (
+    <div className="relative aspect-[25/12] w-full overflow-hidden bg-muted sm:aspect-[25/7]">
+      {image}
+    </div>
+  ) : (
+    // С текстом — РАЗДЕЛЁННЫЙ баннер: текст на мягкой плашке бренда РЯДОМ с
+    // фото, а не поверх него. Раньше белые буквы лежали на пёстром снимке и
+    // читались только на удачной картинке; на телефоне надписи закрывали фото
+    // целиком. Телефон: фото сверху, плашка под ним. Широкий экран: плашка
+    // сбоку (~40%), сторону выбирает админ полем «положение текста».
+    <div
+      className={cn(
+        // Фото в разметке первым (на телефоне оно сверху), поэтому на широком
+        // экране плашку «слева» ставит row-reverse, а «справа» — обычный row.
+        "flex h-full flex-col sm:min-h-[20rem] lg:min-h-[24rem]",
+        banner.textPosition === "right" ? "sm:flex-row" : "sm:flex-row-reverse",
       )}
+    >
+      <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-muted sm:aspect-auto sm:w-3/5">
+        {image}
+      </div>
+      <div
+        className={cn(
+          // Плашки чередуют два мягких цвета бренда — как плитки категорий.
+          "flex flex-1 flex-col justify-center gap-2 p-5 sm:gap-3 sm:p-8 lg:p-10",
+          // Баннер во всю ширину, но текст у внешнего края стоит на линии
+          // контента страницы (контейнер max-w-6xl = 72rem + отступ 1.5rem),
+          // а не прилипает к краю широкого монитора.
+          banner.textPosition === "left" &&
+            "sm:pl-[max(2rem,calc((100vw-72rem)/2+1.5rem))]",
+          banner.textPosition === "right" &&
+            "sm:pr-[max(2rem,calc((100vw-72rem)/2+1.5rem))]",
+          index % 2 === 0 ? "bg-primary-soft" : "bg-secondary-light",
+          banner.textPosition === "center" && "sm:items-center sm:text-center",
+        )}
+      >
+        {banner.title && (
+          <h2 className="font-heading text-xl leading-tight font-extrabold text-balance text-foreground sm:text-3xl lg:text-4xl">
+            {banner.title}
+          </h2>
+        )}
+        {banner.subtitle && (
+          <p className="text-sm text-pretty text-muted-foreground sm:text-base">
+            {banner.subtitle}
+          </p>
+        )}
+        {banner.cta && banner.href && (
+          <span className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors group-hover:bg-primary/90">
+            {banner.cta}
+            <ChevronRight
+              className="size-4 transition-transform group-hover:translate-x-0.5"
+              aria-hidden
+            />
+          </span>
+        )}
+      </div>
     </div>
   );
 
@@ -183,7 +209,10 @@ function BannerSlide({
   return (
     <div className="w-full shrink-0 grow-0 basis-full snap-center">
       {banner.href ? (
-        <Link href={banner.href} className="block outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link
+          href={banner.href}
+          className="group block h-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        >
           {content}
         </Link>
       ) : (

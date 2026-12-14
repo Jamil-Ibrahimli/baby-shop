@@ -28,28 +28,31 @@ export default async function HomePage({
   const banners = await getActiveBanners(loc);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-4 py-6 sm:px-6 sm:py-8 sm:gap-14">
-      {banners.length > 0 ? (
-        <BannerSlider banners={banners} />
-      ) : (
-        <HomeHero locale={loc} />
-      )}
+    <main className="flex w-full flex-1 flex-col">
+      {/* Баннер — ВО ВСЮ ШИРИНУ экрана, вне контейнера страницы: так первый
+          экран выглядит как витрина, а не как карточка среди карточек.
+          Hero-заглушка (пока баннеров нет) остаётся в контейнере. */}
+      {banners.length > 0 && <BannerSlider banners={banners} />}
 
-      <Suspense fallback={null}>
-        <CategoryTiles locale={loc} />
-      </Suspense>
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-4 py-6 sm:gap-14 sm:px-6 sm:py-8">
+        {banners.length === 0 && <HomeHero locale={loc} />}
 
-      <Suspense fallback={<ProductGridSkeleton />}>
-        <ProductRail locale={loc} variant="new" />
-      </Suspense>
+        <Suspense fallback={null}>
+          <CategoryTiles locale={loc} />
+        </Suspense>
 
-      <Suspense fallback={null}>
-        <ProductRail locale={loc} variant="sale" />
-      </Suspense>
+        <Suspense fallback={<ProductGridSkeleton />}>
+          <ProductRail locale={loc} variant="new" />
+        </Suspense>
 
-      <TrustBar />
+        <Suspense fallback={null}>
+          <ProductRail locale={loc} variant="sale" />
+        </Suspense>
 
-      <ContactCta />
+        <TrustBar />
+
+        <ContactCta />
+      </div>
     </main>
   );
 }
